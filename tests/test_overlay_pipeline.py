@@ -5,7 +5,7 @@ import sys
 from urllib.parse import parse_qsl, urlsplit
 from unittest.mock import MagicMock, mock_open, patch
 
-from datatypes import DiveListRecord, DiveMessage, DivePhase, EventType, RankingEntry, RankingStatus
+from datatypes import DiveListRecord, DiveMessage, DivePhase, EventType, ListTarget, RankingEntry, RankingStatus
 from diverecorder_adapter import adapt_dive, adapt_rankings
 
 sys.modules.setdefault("obspython", MagicMock())
@@ -17,7 +17,7 @@ import rankings
 import state_controls
 import diving_overlays
 import obs_utils
-from enums import AwardsCommonGrp, DiveInfoGrp, EventInfoGrp, EventMode, RankingsSrc, TVBannerGrp
+from enums import AwardsCommonGrp, CountdownSrc, DiveInfoGrp, EventInfoGrp, RankingsSrc, StartListSrc, TVBannerGrp
 
 
 def make_message(**values):
@@ -173,9 +173,10 @@ class ScriptPropertiesTests(unittest.TestCase):
 
         settings = {"scoring_source": "divecalc", "divecalc_port": 9000,
                     "divecalc_path": "/custom", "divecalc_allowed_ip": "127.0.0.1",
-                    "udp_polling_enabled": False}
+                    "udp_polling_enabled": False, "divecalc_replay_enabled": False}
         original_settings = settings.copy()
         with patch.object(diving_overlays, "selected_scoring_source", "divecalc"), \
+             patch.object(diving_overlays, "replay_enabled", False), \
              patch.object(diving_overlays, "dvov_script_properties"), \
              patch.multiple(
                  diving_overlays.obs,
@@ -188,6 +189,7 @@ class ScriptPropertiesTests(unittest.TestCase):
                  obs_properties_get=MagicMock(side_effect=lambda parent, name: properties[name]),
                  obs_property_set_visible=MagicMock(side_effect=lambda prop, visible: visibility.update({prop: visible})),
                  obs_data_get_string=MagicMock(side_effect=lambda data, name: data[name]),
+                 obs_data_get_bool=MagicMock(side_effect=lambda data, name: data[name]),
              ):
             self.assertIs(diving_overlays.script_properties(), props)
             self.assertEqual(visibility, {
@@ -195,6 +197,9 @@ class ScriptPropertiesTests(unittest.TestCase):
                 "divecalc_port": True,
                 "divecalc_path": True,
                 "divecalc_allowed_ip": True,
+                "divecalc_replay_enabled": True,
+                "divecalc_replay_path": False,
+                "divecalc_replay_cooldown": False,
             })
             callback = callbacks["scoring_source"]
             for source in ("divecalc", "diverecorder", "", "divecalc"):
@@ -206,8 +211,20 @@ class ScriptPropertiesTests(unittest.TestCase):
                         "divecalc_port": source == "divecalc",
                         "divecalc_path": source == "divecalc",
                         "divecalc_allowed_ip": source == "divecalc",
+                        "divecalc_replay_enabled": source == "divecalc",
+                        "divecalc_replay_path": False,
+                        "divecalc_replay_cooldown": False,
                     })
             self.assertEqual(settings, original_settings)
+            settings["divecalc_replay_enabled"] = True
+            self.assertTrue(callbacks["divecalc_replay_enabled"](props, properties["divecalc_replay_enabled"], settings))
+            self.assertTrue(visibility["divecalc_replay_path"])
+            self.assertTrue(visibility["divecalc_replay_cooldown"])
+            settings["scoring_source"] = "diverecorder"
+            callback(props, properties["scoring_source"], settings)
+            self.assertFalse(visibility["divecalc_replay_path"])
+            self.assertFalse(visibility["divecalc_replay_cooldown"])
+            self.assertTrue(settings["divecalc_replay_enabled"])
 
 
 class AdapterTests(unittest.TestCase):
@@ -279,38 +296,52 @@ class ControllerTests(unittest.TestCase):
         state_controls.latest_dives.clear()
         state_controls.completed_slots.clear()
         state_controls.event_names.clear()
+        state_controls.event_headers.clear()
 
-    def test_dive_event_labels_and_layout_indicators(self):
-        cases = ((EventType.Team, False, "Team Event", 255, 0),
-                 (EventType.Individual, False, "Individual Event", 255, 0),
-                 (EventType.Synchro, True, "Synchro Event", 0, 255),
-                 (None, False, "Individual Event", 255, 0))
-        for event_type, synchro, label, individual_alpha, synchro_alpha in cases:
+    def test_dive_event_labels(self):
+        cases = ((EventType.Team, False, "Team Event"),
+                 (EventType.Individual, False, "Individual Event"),
+                 (EventType.Synchro, True, "Synchro Event"),
+                 (None, False, "Individual Event"))
+        for event_type, synchro, label in cases:
             with self.subTest(event_type=event_type), \
-                 patch.object(state_controls, "set_source_string") as text, \
-                 patch.object(state_controls, "set_color_source_alpha") as colors, \
-                 patch.object(state_controls, "display_top_overlay"), \
-                 patch.object(state_controls, "display_tv_banner"):
+                 patch.object(state_controls, "set_source_string") as text:
                 dive = adapt_dive(make_message())
                 dive = replace(dive, synchro=synchro, event=replace(dive.event, event_type=event_type))
-                state_controls.dvov_state_on_dive(dive)
+                state_controls.dvov_state_store_dive(dive)
                 text.assert_any_call(EventInfoGrp.EventType, label)
-                colors.assert_any_call(EventInfoGrp.Individual, individual_alpha)
-                colors.assert_any_call(EventInfoGrp.Synchro, synchro_alpha)
+                text.assert_any_call(EventInfoGrp.NoOfJudges, "5")
 
     def test_rankings_update_event_label_only_for_selected_known_type(self):
         ranking = adapt_rankings([], make_message())
-        with patch.object(overlay_controller, "set_event_type") as set_type, \
+        with patch.object(state_controls, "set_event_type") as set_type, \
              patch.object(overlay_controller, "dvov_rank_set_divers"):
-            for event_type, synchro, team in ((EventType.Team, False, True),
-                                               (EventType.Individual, False, False),
-                                               (EventType.Synchro, True, False)):
+            for event_type in (EventType.Team, EventType.Individual, EventType.Synchro):
                 overlay_controller.apply_rankings(replace(ranking, event=replace(ranking.event, event_type=event_type)))
-                set_type.assert_called_with(synchro, team)
-            set_type.reset_mock()
+                set_type.assert_called_with(event_type)
             overlay_controller.apply_rankings(ranking)
+            set_type.assert_called_with(EventType.Synchro)
+            set_type.reset_mock()
             overlay_controller.apply_rankings(replace(ranking, event=replace(ranking.event, slot="b", event_type=EventType.Team)))
             set_type.assert_not_called()
+
+    def test_status_header_switches_slots_and_blanks_unknown_values(self):
+        dive = adapt_dive(make_message())
+        start = datetime(2026, 11, 28, 17, 15, tzinfo=timezone.utc)
+        event = replace(dive.event, start_time=start, end_time=start + timedelta(hours=1))
+        with patch.object(state_controls, "set_source_string") as text:
+            state_controls.dvov_state_store_dive(replace(dive, event=event))
+            state_controls.dvov_state_store_event(replace(dive.event, slot="b", name="Other event"))
+            fields = EventInfoGrp.EventTitle, EventInfoGrp.NoOfJudges, EventInfoGrp.StartTime, EventInfoGrp.EndTime
+            for is_a, expected in (
+                (False, ("Other event", "", "", "")),
+                (True, ("Test event", "5", start.astimezone().strftime("%H:%M"),
+                        (start + timedelta(hours=1)).astimezone().strftime("%H:%M"))),
+            ):
+                text.reset_mock()
+                state_controls.set_event_a(is_a)
+                shown = dict(call.args for call in text.call_args_list)
+                self.assertEqual(tuple(shown[field] for field in fields), expected)
 
     def test_overlay_visibility_defaults_to_enabled(self):
         settings = object()
@@ -492,16 +523,16 @@ class ControllerTests(unittest.TestCase):
             overlay_controller.apply_dive(adapt_dive(make_message()))
             self.assertFalse(state_controls.event_complete)
 
-    def test_completion_from_rankings_without_rankings_display(self):
+    def test_completion_from_rankings_also_updates_list(self):
         update = adapt_rankings([], make_message(long_event_name="Final"))
         update = replace(update, event=replace(update.event, finished=True))
         with patch.object(overlay_controller, "dvov_act_set_event_complete") as text, \
              patch.object(overlay_controller, "dvov_state_set_event_complete") as status, \
              patch.object(overlay_controller, "dvov_rank_set_divers") as rank_update:
-            overlay_controller.apply_rankings(update, show_rankings=False)
+            overlay_controller.apply_rankings(update)
             text.assert_called_once_with(True, "Final")
             status.assert_called_once_with(True)
-            rank_update.assert_not_called()
+            rank_update.assert_called_once_with(update)
 
     def test_inactive_rankings_completion_restores_event_name(self):
         update = adapt_rankings([], make_message(event_ab="b", long_event_name="Final B"))
@@ -535,7 +566,6 @@ class TransportTests(unittest.TestCase):
     def setUp(self):
         diving_overlays.mailbox = diving_overlays.UpdateMailbox()
         diving_overlays.transport_generation = 0
-        diving_overlays.rankings_enabled = True
         diving_overlays.startup_reset_pending = False
         diving_overlays.startup_reset_attempts = 0
 
@@ -557,6 +587,30 @@ class TransportTests(unittest.TestCase):
         records, event = diving_overlays.parse_update_message("UPDATE|a")
         self.assertEqual(records, [])
         self.assertEqual(event.event_ab, "a")
+
+    def test_update_packet_requests_list_data(self):
+        with patch.object(diving_overlays, "fetch_update_file_async") as fetch:
+            diving_overlays.process_udp_message("UPDATE|a|computer|1|127.0.0.1|Update.txt|^")
+            fetch.assert_called_once_with("127.0.0.1", "Update.txt")
+
+    def test_present_event_updates_status_and_countdown_titles_without_updating_lists(self):
+        from divecalc_adapter import adapt_payload
+
+        updates = adapt_payload({"action": "event", "competition": "Meet", "event": {"name": "Final"}})
+        diving_overlays.mailbox.publish_many(updates, 0)
+        with patch.object(diving_overlays, "scoring_source", "divecalc"), \
+             patch.object(state_controls, "event_ab_is_a", True), \
+             patch.object(state_controls, "event_names", {}), \
+             patch.object(state_controls, "event_headers", {}), \
+             patch.object(state_controls, "is_source_available", return_value=True), \
+             patch.object(state_controls, "set_source_string") as text, \
+             patch.object(diving_overlays, "apply_rankings") as rankings_update:
+            diving_overlays.udp_timer_callback()
+            text.assert_any_call(EventInfoGrp.MeetTitle, "Meet")
+            text.assert_any_call(EventInfoGrp.EventTitle, "Final")
+            text.assert_any_call(CountdownSrc.MeetTitle, "Meet")
+            text.assert_any_call(CountdownSrc.EventTitle, "Final")
+            rankings_update.assert_not_called()
 
     def fetch_rankings(self, generation=0):
         fields = list(vars(make_message()).values())[:73]
@@ -664,11 +718,16 @@ class TransportTests(unittest.TestCase):
     def test_load_starts_only_selected_divecalc_transport(self):
         settings = object()
         values = {"scoring_source": "divecalc", "divecalc_path": "/divecalc",
-                  "divecalc_allowed_ip": "", "rootDir": "."}
+                  "divecalc_allowed_ip": "", "rootDir": ".",
+                  "divecalc_replay_path": "/divecalc-replay"}
         fake_receiver = MagicMock()
+        settings_ints = {"divecalc_port": 8765, "divecalc_replay_cooldown": 5}
+        enabled = {"divecalc_replay_enabled": True}
         with patch.object(diving_overlays, "script_loaded", False), \
              patch.object(diving_overlays, "transport_config", None), \
              patch.object(diving_overlays, "scoring_source", "diverecorder"), \
+             patch.object(diving_overlays, "replay_enabled", False), \
+             patch.object(diving_overlays, "replay_trigger_signal", ""), \
              patch.object(diving_overlays, "receiver", None), \
              patch.object(diving_overlays, "udp_sock", None), \
              patch.object(diving_overlays, "dvov_script_load"), \
@@ -677,126 +736,152 @@ class TransportTests(unittest.TestCase):
              patch.object(diving_overlays, "DiveCalcReceiver", return_value=fake_receiver) as create_receiver, \
              patch.object(diving_overlays.socket, "socket") as create_udp, \
              patch.object(diving_overlays.obs, "obs_data_get_string", side_effect=lambda data, key: values[key]), \
-             patch.object(diving_overlays.obs, "obs_data_get_bool", return_value=True), \
-             patch.object(diving_overlays.obs, "obs_data_get_int", return_value=8765):
+             patch.object(diving_overlays.obs, "obs_data_get_bool", side_effect=lambda data, key: enabled.get(key, True)), \
+             patch.object(diving_overlays.obs, "obs_data_get_int", side_effect=lambda data, key: settings_ints[key]), \
+             patch.object(diving_overlays.obs, "calldata_string", return_value="replay-trigger"), \
+             patch.object(diving_overlays.obs, "proc_handler_call", return_value=True) as proc, \
+             patch.object(diving_overlays.obs, "signal_handler_connect") as connect, \
+             patch.object(diving_overlays.obs, "signal_handler_disconnect") as disconnect:
             diving_overlays.script_load(settings)
-            create_receiver.assert_called_once()
             create_udp.assert_not_called()
+            fake_receiver.configure_replay.assert_called_once_with("/divecalc-replay", 5)
+            self.assertEqual(proc.call_args.args[1], "advss_register_script_condition")
+            enabled["divecalc_replay_enabled"] = False
+            diving_overlays.script_update(settings)
+            fake_receiver.configure_replay.assert_called_with(None)
+            create_receiver.assert_called_once()
+            proc.assert_called_once()
+            disconnect.assert_not_called()
             diving_overlays.script_unload()
+            disconnect.assert_called_once_with(*connect.call_args.args)
+            self.assertEqual(proc.call_args.args[1], "advss_deregister_script_condition")
             fake_receiver.stop.assert_called_once()
+
+    def test_replay_condition_replies_with_matching_completion_id(self):
+        fake_receiver = MagicMock()
+        fake_receiver.take_replay_request.side_effect = [True, False]
+        obs = diving_overlays.obs
+        with patch.object(diving_overlays, "receiver", fake_receiver), \
+             patch.object(obs, "calldata_create", side_effect=lambda: {}), \
+             patch.object(obs, "calldata_int", side_effect=lambda data, key: data[key]), \
+             patch.object(obs, "calldata_string", side_effect=lambda data, key: data[key]), \
+             patch.object(obs, "calldata_set_int", side_effect=lambda data, key, value: data.update({key: value})), \
+             patch.object(obs, "calldata_set_bool", side_effect=lambda data, key, value: data.update({key: value})), \
+             patch.object(obs, "signal_handler_signal") as signal:
+            for completion_id, expected in ((1, True), (2, False)):
+                diving_overlays._check_replay_condition({
+                    "completion_id": completion_id, "completion_signal_name": "done",
+                })
+                self.assertEqual(signal.call_args.args[1:], ("done", {"completion_id": completion_id, "result": expected}))
 
 
 class RankingsTests(unittest.TestCase):
     def setUp(self):
-        rankings.last_update = None
+        rankings.dvov_rank_set_event_ab(True)
+        self.addCleanup(rankings.dvov_rank_set_event_ab, True)
 
-    def test_guest_filter_uses_explicit_status(self):
-        update = adapt_rankings([
-            DiveListRecord(1, "42", "", "First", 2, "SSC"),
-            DiveListRecord(-2, "40", "", "Guest", 1, "LTU"),
-        ], make_message())
-        with patch.object(rankings, "show_guests", False), \
-             patch.object(rankings, "clear_data"), patch.object(rankings, "reset_pagination"):
-            rankings.dvov_rank_set_divers(update)
-            self.assertEqual([entry.diver for entry in rankings.ranking_rec_working_copy], ["First"])
-
-    def test_guest_rank_and_color_are_preserved(self):
-        entry = adapt_rankings([DiveListRecord(-2, "40", "", "Guest", 1, "LTU")], make_message()).entries[0]
-        with patch.object(rankings, "mode", EventMode.Rankings), \
-             patch.object(rankings, "show_guests", True), \
-             patch.object(rankings, "get_source_string", return_value=""), \
-             patch.object(rankings, "set_source_string") as text, \
-             patch.object(rankings, "set_source_visibility"), \
-             patch.object(rankings, "set_color_source_color") as color:
-            rankings.show_rank_line(entry, 1)
-            text.assert_any_call(f"{RankingsSrc.RankPrefix}1", "2")
-            color.assert_any_call(f"{RankingsSrc.RankPrefix}1", 0x9a9a9a)
-
-    def test_status_and_unranked_rows_follow_ranked_rows_but_startlist_uses_start_order(self):
-        entries = [
+    def test_lists_render_in_their_own_order_and_sources(self):
+        entries = (
             RankingEntry(0, "DQ", "Disqualified", 1, "", False, RankingStatus.DQ),
             RankingEntry(0, "DNF", "Aborted", 6, "", False, RankingStatus.DNF),
             RankingEntry(0, "37.80", "Guest", 3, "", True, RankingStatus.Unranked),
             RankingEntry(2, "24.00", "Second", 2, "", False),
             RankingEntry(0, "", "Unranked", 5, "", False, RankingStatus.Unranked),
             RankingEntry(1, "78.60", "Winner", 4, "", False),
-        ]
-        with patch.object(rankings, "ranking_rec_working_copy", entries), \
-             patch.object(rankings, "set_source_string"), patch.object(rankings, "set_color_source_alpha"):
-            for mode in (EventMode.Rankings, EventMode.Event):
-                with self.subTest(mode=mode), patch.object(rankings, "mode", mode):
-                    rankings.sort_list()
-                    self.assertEqual([entry.diver for entry in entries],
-                                     ["Winner", "Second", "Guest", "Unranked", "Disqualified", "Aborted"])
-            with patch.object(rankings, "mode", EventMode.StartList):
-                rankings.sort_list()
-                self.assertEqual([entry.start_position for entry in entries], [1, 2, 3, 4, 5, 6])
+        )
+        update = replace(adapt_rankings([], make_message()), entries=entries)
+        with patch.object(rankings, "show_guests", True), \
+             patch.object(rankings, "set_source_string") as text, \
+             patch.object(rankings, "set_source_visibility") as visible, \
+             patch.object(rankings, "set_color_source_color") as color:
+            rankings.dvov_rank_set_divers(update)
+        self.assertEqual([r.values[0] for r in rankings.start_list.rows], list("123456"))
+        self.assertEqual([r.values[1] for r in rankings.results_list.rows],
+                         ["Winner", "Second", "Guest", "Unranked", "Disqualified", "Aborted"])
+        text.assert_any_call(StartListSrc.HeaderMeet, "Test meet")
+        text.assert_any_call(RankingsSrc.HeaderEvent, "Test event")
+        text.assert_any_call(f"{StartListSrc.NamePrefix}1", "Disqualified")
+        text.assert_any_call(f"{RankingsSrc.ScorePrefix}1", "78.60")
+        text.assert_any_call(f"{RankingsSrc.RankPrefix}3", "G")
+        text.assert_any_call(f"{RankingsSrc.RankPrefix}5", "")
+        color.assert_any_call(f"{RankingsSrc.RankPrefix}3", 0x9a9a9a)
+        visible.assert_any_call(f"{StartListSrc.BoardLinePrefix}1", True)
+        visible.assert_any_call(f"{RankingsSrc.BoardLinePrefix}1", True)
 
-    def test_rankless_rows_have_blank_rank_except_guests(self):
-        cases = [
-            ("DQ", False, RankingStatus.DQ, ""),
-            ("DNF", False, RankingStatus.DNF, ""),
-            ("DNS", False, RankingStatus.DNS, ""),
-            ("", False, RankingStatus.Unranked, ""),
-            ("37.80", True, RankingStatus.Unranked, "G"),
-        ]
-        for points, guest, status, expected_rank in cases:
-            with self.subTest(status=status, guest=guest):
-                entry = RankingEntry(0, points, "Test Diver", 1, "", guest, status)
-                with patch.object(rankings, "mode", EventMode.Rankings), \
-                     patch.object(rankings, "show_guests", True), \
-                     patch.object(rankings, "get_source_string", return_value=""), \
-                     patch.object(rankings, "set_source_string") as text, \
-                     patch.object(rankings, "set_source_visibility"), \
-                     patch.object(rankings, "set_color_source_color") as color:
-                    rankings.show_rank_line(entry, 1)
-                    text.assert_any_call(f"{RankingsSrc.RankPrefix}1", expected_rank)
-                    text.assert_any_call(f"{RankingsSrc.ScorePrefix}1", points)
-                    color.assert_any_call(f"{RankingsSrc.RankPrefix}1", 0x9a9a9a if guest else 0xffffff)
+    def test_diverecorder_unattempted_dives_follow_ranked_zero_point_dives(self):
+        # Reproduce the first-round feed after a score was corrected to a failed dive.
+        update = adapt_rankings([
+            DiveListRecord(1, "40.80", "1", "Leader", 2, "SSC"),
+            DiveListRecord(1, "40.80", "1", "Tied leader", 3, "SSC"),
+            DiveListRecord(3, "18.90", "1", "Third", 1, "SSC"),
+            DiveListRecord(4, "0.00", "1", "Failed dive", 4, "SSC"),
+            DiveListRecord(4, "0.00", "1", "Corrected to failed", 5, "SSC"),
+            DiveListRecord(1, "0.00", "0", "Not yet dived", 6, "SSC"),
+        ], make_message())
+        with patch.object(rankings, "show_guests", False):
+            rankings.dvov_rank_set_divers(update)
 
-    def test_guest_filter_keeps_dnf_and_dq_entries(self):
+        self.assertEqual([(row.values[0], row.values[1], row.values[3])
+                          for row in rankings.results_list.rows], [
+            ("1", "Leader", "40.80"),
+            ("1", "Tied leader", "40.80"),
+            ("3", "Third", "18.90"),
+            ("4", "Failed dive", "0.00"),
+            ("4", "Corrected to failed", "0.00"),
+            ("", "Not yet dived", "0.00"),
+        ])
+        self.assertEqual([row.values[0] for row in rankings.start_list.rows], list("123456"))
+
+    def test_score_only_change_does_not_restart_start_list(self):
+        update = adapt_rankings([
+            DiveListRecord(1, "42", "", "First", 1, "SSC"),
+            DiveListRecord(2, "40", "", "Second", 2, "LTU"),
+        ], make_message())
+        changed = replace(update, entries=(replace(update.entries[0], points="50"), update.entries[1]))
+        with patch.object(rankings, "rankings_no_lines_per_page", 1), \
+             patch.object(rankings, "set_source_string") as text:
+            rankings.dvov_rank_set_divers(update)
+            rankings.start_list.advance()
+            rankings.results_list.advance()
+            rankings.dvov_rank_set_divers(update)
+            self.assertEqual(rankings.results_list.page, 1)
+            text.reset_mock()
+            rankings.dvov_rank_set_divers(changed)
+            self.assertEqual(rankings.start_list.page, 1)
+            self.assertEqual(rankings.results_list.page, 0)
+            self.assertTrue(all(call.args[0].startswith("Rnk_") for call in text.call_args_list))
+
+    def test_targeted_updates_and_event_replacement(self):
+        update = adapt_rankings([DiveListRecord(1, "42", "", "First", 1, "SSC")], make_message())
+        event = replace(update.event, event_id="11")
+        update = replace(update, event=event)
+        with patch.object(state_controls, "event_ab_is_a", True), \
+             patch.object(rankings, "set_source_string") as text:
+            overlay_controller.apply_rankings(replace(update, target=ListTarget.StartList))
+            self.assertFalse(rankings.results_list.rows)
+            overlay_controller.apply_rankings(replace(update, target=ListTarget.Results))
+            self.assertTrue(rankings.start_list.rows)
+            self.assertTrue(rankings.results_list.rows)
+            next_dive = adapt_dive(make_message(short_event_name="12"))
+            with patch.object(overlay_controller, "dvov_state_on_dive"), \
+                 patch.object(overlay_controller, "dvov_act_render_dive"):
+                overlay_controller.apply_dive(next_dive)
+            self.assertFalse(rankings.start_list.rows)
+            self.assertFalse(rankings.results_list.rows)
+            text.assert_any_call(StartListSrc.HeaderEvent, " ")
+            text.assert_any_call(RankingsSrc.HeaderEvent, " ")
+
+    def test_guest_filter_keeps_non_guest_unranked_results(self):
         update = adapt_rankings([], make_message())
         update = replace(update, entries=(
             RankingEntry(0, "37.80", "Guest", 1, "", True, RankingStatus.Unranked),
             RankingEntry(0, "DNF", "Aborted", 2, "", False, RankingStatus.DNF),
             RankingEntry(0, "DQ", "Disqualified", 3, "", False, RankingStatus.DQ),
         ))
-        with patch.object(rankings, "show_guests", False), \
-             patch.object(rankings, "clear_data"), patch.object(rankings, "reset_pagination"):
+        with patch.object(rankings, "show_guests", False):
             rankings.dvov_rank_set_divers(update)
-            self.assertEqual([entry.points for entry in rankings.ranking_rec_working_copy], ["DNF", "DQ"])
-
-    def test_duplicate_snapshot_does_not_restart_pagination(self):
-        update = adapt_rankings([DiveListRecord(1, "42", "", "First", 1, "SSC")], make_message())
-        with patch.object(rankings, "clear_data"), patch.object(rankings, "reset_pagination") as reset:
-            rankings.dvov_rank_set_divers(update)
-            rankings.dvov_rank_set_divers(update)
-            reset.assert_called_once()
-            rankings.dvov_rank_set_event_ab(True)
-            reset.reset_mock()
-            rankings.dvov_rank_set_divers(update)
-            reset.assert_called_once()
-
-    def test_startlist_and_rankings_order_are_preserved(self):
-        update = adapt_rankings([
-            DiveListRecord(2, "40", "", "Second ranked", 1, "SSC"),
-            DiveListRecord(1, "42", "", "First ranked", 2, "LTU"),
-        ], make_message())
-        with patch.object(rankings, "clear_data"), patch.object(rankings, "reset_pagination"), \
-             patch.object(rankings, "set_source_string"), patch.object(rankings, "set_color_source_alpha"):
-            rankings.dvov_rank_set_divers(update)
-            with patch.object(rankings, "mode", EventMode.StartList):
-                rankings.sort_list()
-                self.assertEqual(rankings.ranking_rec_working_copy[0].start_position, 1)
-            with patch.object(rankings, "mode", EventMode.Rankings):
-                rankings.sort_list()
-                self.assertEqual(rankings.ranking_rec_working_copy[0].rank, 1)
-                zero_guest = adapt_rankings([
-                    DiveListRecord(0, "", "", "Legacy zero-rank guest", 3, "SSC"),
-                ], make_message()).entries[0]
-                rankings.ranking_rec_working_copy.append(zero_guest)
-                rankings.sort_list()
-                self.assertEqual(rankings.ranking_rec_working_copy[0], zero_guest)
+        self.assertEqual([r.values[1] for r in rankings.start_list.rows], ["Aborted", "Disqualified"])
+        self.assertEqual([r.values[-1] for r in rankings.results_list.rows], ["DNF", "DQ"])
 
 
 if __name__ == "__main__":

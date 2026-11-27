@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
 
-from datatypes import DivePhase, EventType, RankingStatus
+from datatypes import DivePhase, EventDetails, EventType, ListTarget, RankingStatus
 from divecalc_adapter import adapt_payload, parse_descriptions
 from divecalc_receiver import DiveCalcReceiver, MAX_BODY
 from update_mailbox import UpdateMailbox
@@ -27,6 +27,18 @@ def snapshot(action="awards"):
 
 
 class DiveCalcAdapterTests(unittest.TestCase):
+    def test_scoring_actions_target_only_their_own_list(self):
+        for action, target in (
+            ("startlist", ListTarget.StartList),
+            ("results", ListTarget.Results),
+            ("dive", ListTarget.Results),
+            ("awards", ListTarget.Results),
+        ):
+            with self.subTest(action=action):
+                updates = adapt_payload(snapshot(action))
+                self.assertEqual(updates[-1].target, target)
+                self.assertEqual(updates[-1].event.event_id, "1")
+
     def test_event_type_is_preserved_in_dive_and_list_updates(self):
         for feed_type, expected in (("NORMAL", EventType.Individual),
                                     ("SYNCRO", EventType.Synchro),
@@ -78,7 +90,9 @@ class DiveCalcAdapterTests(unittest.TestCase):
     def test_outside_competition_classification_does_not_include_pending_or_unknown_results(self):
         cases = [
             ({}, "37.80", True),
-            ({"rank": 0}, "0.00", True),
+            ({}, "0.00", False),
+            ({"rank": 0}, "0.00", False),
+            ({"rank": "0"}, 0, False),
             ({"rank": "0"}, "37.80", True),
             ({"pending": True}, "37.80", False),
             ({"pending": False}, "37.80", False),
@@ -167,11 +181,17 @@ class DiveCalcAdapterTests(unittest.TestCase):
                 self.assertEqual(adapt_payload(payload)[0].entries[0].club_code, expected)
 
     def test_presentation_actions_do_not_produce_dive_or_ranking_updates(self):
-        for action in ("event", "judges"):
-            with self.subTest(action=action):
-                warnings = []
-                self.assertEqual(adapt_payload(snapshot(action), warn=warnings.append), [])
-                self.assertEqual(warnings, [])
+        warnings = []
+        self.assertEqual(adapt_payload(snapshot("judges"), warn=warnings.append), [])
+        payload = snapshot("event")
+        start = datetime(2026, 11, 28, 17, tzinfo=timezone.utc)
+        payload["event"]["startTime"] = start.timestamp() * 1000
+        payload["event"]["endTime"] = "invalid"
+        details, = adapt_payload(payload, warn=warnings.append)
+        self.assertIsInstance(details, EventDetails)
+        self.assertEqual((details.meet_title, details.name, details.start_time, details.end_time),
+                         ("Test Meet", "Final", start, None))
+        self.assertEqual(warnings, ["Invalid DiveCalc event endTime"])
 
     def test_invalid_and_multiple_dives_per_round_are_ignored(self):
         warnings = []
@@ -391,6 +411,49 @@ class ReceiverTests(unittest.TestCase):
         self.assertEqual(dropped, 0)
         self.assertEqual([updates[0].phase, updates[2].phase], [DivePhase.Awards, DivePhase.Upcoming])
 
+    def test_replay_route_is_opt_in_and_does_not_publish_overlays(self):
+        path = "/divecalc-replay"
+        payload = snapshot("judges")
+        payload["event"]["startTime"] = 1795634400000
+        body = json.dumps(payload).encode()
+        self.assertEqual(self.request(path=path, body=body)[0], 404)
+        with self.assertRaises(ValueError):
+            self.receiver.configure_replay("/divecalc", 5)
+        self.receiver.configure_replay(path, 5)
+        self.assertEqual(self.request(path=path, body=b'{"action":"awards"}')[0], 400)
+        self.assertEqual(self.request(body=body)[0], 200)
+        self.assertFalse(self.receiver.take_replay_request())
+        updates, _ = self.mailbox.drain()
+        self.assertEqual(len(updates), 2)
+        self.assertIsInstance(updates[0], EventDetails)
+        self.assertEqual(self.request(path=path, body=body)[0], 200)
+        self.assertTrue(self.receiver.take_replay_request())
+        self.assertFalse(self.receiver.take_replay_request())
+        self.assertEqual(self.mailbox.drain(), ([], 0))
+        self.receiver.server.allowed_ip = "192.0.2.1"
+        self.assertEqual(self.request(path=path, body=body)[0], 403)
+
+    def test_replay_cooldown_drops_repeats_without_extending_window(self):
+        path = "/divecalc-replay"
+        self.receiver.configure_replay(path, 5)
+        with patch("divecalc_receiver.monotonic", return_value=100) as clock:
+            body = b'{"action":"judges"}'
+            for now, expected in ((100, True), (104.9, False), (105, True)):
+                clock.return_value = now
+                self.assertEqual(self.request(path=path, body=body)[0], 200)
+                self.assertIs(self.receiver.take_replay_request(), expected)
+
+            clock.return_value = 110
+            self.assertEqual(self.request(path=path, body=body)[0], 200)
+            clock.return_value = 112
+            self.assertFalse(self.receiver.take_replay_request())
+
+            clock.return_value = 115
+            self.assertEqual(self.request(path=path, body=body)[0], 200)
+            self.receiver.configure_replay(None)
+            self.assertFalse(self.receiver.take_replay_request())
+            self.assertEqual(self.request(path=path, body=body)[0], 404)
+
     def test_event_start_is_published_from_any_action_independently_of_overlay_support(self):
         expected = datetime(2026, 11, 16, 20, 20, tzinfo=timezone.utc)
         for action in ("event", "judges", "dive", "awards", "startlist", "results", "other"):
@@ -413,7 +476,7 @@ class ReceiverTests(unittest.TestCase):
                 self.assertEqual(len(self.mailbox.drain()[0]), 2)
         self.assertEqual(warnings.count("Invalid DiveCalc event startTime"), 4)
 
-    def test_ignored_presentation_actions_are_diagnosed_only_in_debug_mode(self):
+    def test_title_bearing_presentation_actions_publish_metadata_only(self):
         logs = []
         warnings = []
         receiver = self.receiver
@@ -424,13 +487,17 @@ class ReceiverTests(unittest.TestCase):
                     logs.clear()
                     for action in ("judges", "event"):
                         self.assertEqual(self.request(body=json.dumps(snapshot(action)).encode()), (200, b""))
-                    self.assertEqual(self.mailbox.drain(), ([], 0))
+                    updates, dropped = self.mailbox.drain()
+                    self.assertEqual(dropped, 0)
+                    self.assertEqual(len(updates), 2)
+                    for update in updates:
+                        self.assertIsInstance(update, EventDetails)
+                        self.assertEqual((update.meet_title, update.name), ("Test Meet", "Final"))
                     self.assertEqual(warnings, [])
                     if debug:
                         self.assertEqual(len(logs), 2)
                         self.assertIn("action=judges", logs[0])
                         self.assertIn("action=event", logs[1])
-                        self.assertTrue(all("ignored: presentation not supported" in message for message in logs))
                     else:
                         self.assertEqual(logs, [])
 

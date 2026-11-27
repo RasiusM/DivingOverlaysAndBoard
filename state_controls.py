@@ -1,9 +1,8 @@
 '''
 Module for managing state of overlays and reflecting state in Status dock
 '''
+from dataclasses import replace
 import typing
-
-from rankings import dvov_rank_set_mode
 
 if typing.TYPE_CHECKING:
     import _obspython as obs  # full symbol set for IDE
@@ -12,22 +11,18 @@ else:
 
 from typing import Dict, Set, Union
 
-from obs_utils import set_source_string, set_color_source_alpha, set_source_visibility, log_info_if_debug
+from obs_utils import is_source_available, set_source_string, set_color_source_alpha, set_source_visibility, log_info_if_debug
 from enums import (
-    EventMode,
+    CountdownSrc,
     DiveInfoGrp,
     AwardsCommonGrp,
     IndividualAwards,
     SynchroAwards,
     SynchroLabelsBoardGrp,
-    SynchroLabelsGrp,
     TVBannerGrp,
     MainBoardGrp,
     DiveInfoBoardGrp,
     JudgeAwardsBoardGrp,
-    PreEventGrp,
-    InProgrGrp,
-    PostEventGrp,
     EventABGrp,
     EventInfoGrp,
     DisableOvrlGrp,
@@ -39,7 +34,7 @@ from enums import (
 from overlay_data import dvov_act_render_dive, dvov_act_set_event_ab, dvov_act_set_display_enabled, dvov_act_set_event_complete
 from rankings import dvov_rank_set_event_ab
 
-from datatypes import DivePhase, DiveUpdate, EventType
+from datatypes import DivePhase, DiveUpdate, EventDetails, EventType
 
 debug = False
 
@@ -48,7 +43,9 @@ current_dive: Union[DiveUpdate, None] = None
 # Kept for both A/B slots so switching restores F7 content and completion status.
 latest_dives: Dict[str, DiveUpdate] = {}
 completed_slots: Set[str] = set()
+# Overlay resets need only the event title; the dock also needs timing and judges.
 event_names: Dict[str, str] = {}
+event_headers: Dict[str, tuple[EventDetails, int | None]] = {}
 
 synchro = False
 
@@ -64,7 +61,7 @@ script_settings = None
 def dvov_state_set_event_complete(is_event_complete: bool):
     global event_complete
     event_complete = is_event_complete
-    set_color_source_alpha(PostEventGrp.EventCompleted, 255 if event_complete else 0)
+    set_color_source_alpha(EventInfoGrp.EventCompleted, 255 if event_complete else 0)
 
 
 def dvov_state_is_selected_event(slot: str):
@@ -73,11 +70,52 @@ def dvov_state_is_selected_event(slot: str):
 
 def dvov_state_store_dive(update: DiveUpdate):
     latest_dives[update.event.slot] = update
-    event_names[update.event.slot] = update.event.name
+    # Older dive messages carry a synchro flag but no explicit event type.
+    event_type = update.event.event_type or (EventType.Synchro if update.synchro else EventType.Individual)
+    dvov_state_store_event(replace(update.event, event_type=event_type), update.judge_count)
 
 
-def dvov_state_store_event(slot: str, name: str):
-    event_names[slot] = name
+def dvov_state_store_event(event: EventDetails, judge_count: int | None = None):
+    """Cache status details for either A/B slot, but repaint only the selected one."""
+    previous, previous_count = event_headers.get(event.slot, (None, None))
+    if previous is not None:
+        # A slot can be reused for a different event. Use IDs when both updates
+        # have them; otherwise use the names that the feed provided.
+        same_meet = not (event.meet_title and previous.meet_title and event.meet_title != previous.meet_title)
+        if event.event_id and previous.event_id:
+            same_event = event.event_id == previous.event_id
+        else:
+            same_event = not (event.name and previous.name and event.name != previous.name)
+        if same_meet and same_event:
+            # Partial updates can omit titles, type, or judges. Keep those
+            # values for the same event, but let missing times display blank.
+            event = replace(event, name=event.name or previous.name, meet_title=event.meet_title or previous.meet_title,
+                            event_id=event.event_id or previous.event_id, event_type=event.event_type or previous.event_type)
+            if judge_count is None:
+                judge_count = previous_count
+    event_names[event.slot] = event.name
+    event_headers[event.slot] = (event, judge_count)
+    if dvov_state_is_selected_event(event.slot):
+        render_status_header(event.slot)
+
+
+def render_status_header(slot: str):
+    """Render the selected event and clear stale titles on an empty slot."""
+    event, judge_count = event_headers.get(slot, (None, None))
+    meet_title, event_title = (event.meet_title, event.name) if event else ("", "")
+    # Older scene collections do not have the countdown title sources.
+    for source, value in ((CountdownSrc.MeetTitle, meet_title), (CountdownSrc.EventTitle, event_title)):
+        if is_source_available(source):
+            set_source_string(source, value)
+    for source, value in (
+        (EventInfoGrp.MeetTitle, meet_title),
+        (EventInfoGrp.EventTitle, event_title),
+        (EventInfoGrp.StartTime, event.start_time.astimezone().strftime("%H:%M") if event and event.start_time else ""),
+        (EventInfoGrp.EndTime, event.end_time.astimezone().strftime("%H:%M") if event and event.end_time else ""),
+        (EventInfoGrp.NoOfJudges, str(judge_count) if judge_count else ""),
+    ):
+        set_source_string(source, value)
+    set_event_type(event.event_type if event else None)
 
 
 def dvov_state_store_completion(slot: str, is_event_complete: bool):
@@ -95,7 +133,6 @@ def dvov_state_on_dive(update: DiveUpdate):
         return
 
     current_dive = update
-    set_judges_count(update.judge_count)
 
     if update.phase == DivePhase.Upcoming:
         # A named callback can be cancelled on event switch or unload. Replacing
@@ -110,25 +147,17 @@ def dvov_state_on_dive(update: DiveUpdate):
     if synchro and update.event.slot == "b":
         obs.script_log(obs.LOG_WARNING, "Received message with Synchro Event = True but it's B event. Is this supported?")
 
-    set_event_type(synchro, update.event.event_type == EventType.Team)
-
     display_top_overlay(top_overlay_pos_left)
     display_tv_banner()
 
 
-def set_event_type(synchro: bool, team_event: bool = False):
-    if synchro:
-        set_source_string(EventInfoGrp.EventType, "Synchro Event")
-        set_color_source_alpha(EventInfoGrp.Synchro, 255)
-        set_color_source_alpha(EventInfoGrp.Individual, 0)
-    else:
-        set_source_string(EventInfoGrp.EventType, "Team Event" if team_event else "Individual Event")
-        set_color_source_alpha(EventInfoGrp.Individual, 255)
-        set_color_source_alpha(EventInfoGrp.Synchro, 0)
-
-
-def set_judges_count(number_of_judges: int):
-    set_source_string(EventInfoGrp.NoOfJudges, f"No Judges: {number_of_judges}")
+def set_event_type(event_type: EventType | None):
+    label = {
+        EventType.Synchro: "Synchro Event",
+        EventType.Individual: "Individual Event",
+        EventType.Team: "Team Event",
+    }.get(event_type, "")
+    set_source_string(EventInfoGrp.EventType, label)
 
 
 def display_top_overlay(left: bool):
@@ -213,7 +242,6 @@ def remove_overlays(pressed):
                  TVBannerGrp.GroupName, AwardsCommonGrp.GroupName, DiveInfoGrp.GroupName,
                  MainBoardGrp.GroupName, JudgeAwardsBoardGrp.GroupName, DiveInfoBoardGrp.GroupName, SynchroLabelsBoardGrp.GroupName,
                  IndividualAwards.JudgesGrp7, IndividualAwards.JudgesGrp5, IndividualAwards.JudgesGrp3,
-                 # SynchroLabelsGrp.GroupName,
                  SynchroAwards.JudgesGrp11, SynchroAwards.JudgesGrp9, SynchroAwards.JudgesGrp7, SynchroAwards.JudgesGrp5
                  ]:
         set_source_visibility(name, False)
@@ -266,7 +294,8 @@ def toggle_display_disable(pressed):
 
 def set_event_a(is_a: bool):
     global current_dive, synchro, event_ab_is_a
-    # F7 and completion follow the new slot's own data; the old hide deadline does not.
+    # The dock, F7 and completion follow the new slot's cached data.
+    # The old banner's hide deadline does not carry over.
     event_ab_is_a = is_a
     slot = "a" if is_a else "b"
     current_dive = latest_dives.get(slot)
@@ -275,6 +304,7 @@ def set_event_a(is_a: bool):
 
     set_color_source_alpha(EventABGrp.AActive, 255 if is_a else 0)
     set_color_source_alpha(EventABGrp.BActive, 0 if is_a else 255)
+    render_status_header(slot)
 
     dvov_act_set_event_ab(is_a, event_names.get(slot, ""))
     dvov_rank_set_event_ab(is_a)
@@ -333,50 +363,12 @@ def toggle_top_overlay_position(pressed):
         obs.script_log(obs.LOG_INFO, "Toggle single event position.")
 
 
-def set_event_mode (eventMode: EventMode):
-    set_color_source_alpha(PreEventGrp.Active, 0)
-    set_color_source_alpha(InProgrGrp.Active, 0)
-    set_color_source_alpha(PostEventGrp.Active, 0)
-
-    if eventMode == EventMode.StartList:
-        set_color_source_alpha(PreEventGrp.Active, 255)
-    elif eventMode == EventMode.Event:
-        set_color_source_alpha(InProgrGrp.Active, 255)
-    elif eventMode == EventMode.Rankings:
-        set_color_source_alpha(PostEventGrp.Active, 255)
-
-    if debug:
-        obs.script_log(obs.LOG_INFO, f"Setting Event Mode to {eventMode}.")
-
-
-def set_waiting_for_event_mode(pressed):
-    if not pressed:
-        return
-
-    dvov_rank_set_mode(EventMode.StartList)
-    set_event_mode(EventMode.StartList)
-
-def set_event_in_progress_mode(pressed):
-    if not pressed:
-        return
-
-    dvov_rank_set_mode(EventMode.Event)
-    set_event_mode(EventMode.Event)
-
-def set_event_rankings_mode(pressed):
-    if not pressed:
-        return
-
-    dvov_rank_set_mode(EventMode.Rankings)
-    set_event_mode(EventMode.Rankings)
-
-
 hotkey_handles = {}
 _registered = False
 
 def dvov_status_register_hotkeys_force():
     """
-    Register hotkeys and force default F1..F12 bindings using a JSON blob,
+    Register hotkeys and force default F4..F10 bindings using a JSON blob,
     similar to your working Lua code.
     """
     global hotkey_handles, _registered
@@ -387,9 +379,6 @@ def dvov_status_register_hotkeys_force():
     # JSON fragment. Use OBS key tokens here.
     json_s = (
         '{'
-        '"htk_1":  [ { "key": "OBS_KEY_F1" } ],'
-        '"htk_2":  [ { "key": "OBS_KEY_F2" } ],'
-        '"htk_3":  [ { "key": "OBS_KEY_F3" } ],'
         '"htk_4":  [ { "key": "OBS_KEY_F4" } ],'
         '"htk_5":  [ { "key": "OBS_KEY_F5" } ],'
         '"htk_6":  [ { "key": "OBS_KEY_F6" } ],'
@@ -397,15 +386,11 @@ def dvov_status_register_hotkeys_force():
         '"htk_8":  [ { "key": "OBS_KEY_F8" } ],'
         '"htk_9":  [ { "key": "OBS_KEY_F9" } ],'
         '"htk_10": [ { "key": "OBS_KEY_F10" } ]'
-        #'"htk_12": [ { "key": "OBS_KEY_F12" } ]'
         '}'
     )
 
     # Define mapping: id -> (description, callback)
     HK = {
-            "htk_1":  ("Set Waiting for Event mode",                set_waiting_for_event_mode),
-            "htk_2":  ("Set Event mode",                            set_event_in_progress_mode),
-            "htk_3":  ("Set Rankings mode",                         set_event_rankings_mode),
             "htk_4":  ("Toggle to Display Event A or Event B",       toggle_event_a_or_b),
             "htk_5":  ("Temporary Remove DR2TVOverlays",            remove_overlays),
             "htk_6":  ("Temporary Display All DR2TVOverlays",       display_overlays),
@@ -428,7 +413,7 @@ def dvov_status_register_hotkeys_force():
             hotkey_handles[key_id] = handle
 
             arr = obs.obs_data_get_array(data, key_id)
-            # Load default key array into the handle (this sets F1..F12)
+            # Load the default binding.
             obs.obs_hotkey_load(handle, arr)
             obs.obs_data_array_release(arr)
         except Exception as e:

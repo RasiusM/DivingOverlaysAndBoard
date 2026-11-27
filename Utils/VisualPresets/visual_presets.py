@@ -14,8 +14,10 @@ SCENE_NAMES = (
     "OverlayCountdown",
     "OverlayEvent",
     "OverlayRankings",
+    "OverlayStartList",
     "BoardEvent",
     "BoardRankings",
+    "BoardStartList",
     "Schedule Design",
     "Livestream Lists Header Design",
     "Livestream Elements Design",
@@ -23,6 +25,7 @@ SCENE_NAMES = (
     "Replay Scene 1",
     "Replay Scene 2",
     "Replay Scene 3",
+    "Highlights",
 )
 SCHEME_VERSION = 1
 SOURCE_PROPERTIES = {

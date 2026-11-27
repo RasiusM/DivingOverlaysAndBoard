@@ -6,11 +6,13 @@ Supported diving software: [DiveRecorder 7.0.7.6](https://diverecorder.co.uk) an
 
 ## Updates
 
-### Version 1.2.0: What's new?
+### Version 2.0.0 (beta.1): What's new?
 
 - [DiveCalc](http://divecalc.net) integration
 - Switched to variable-width fonts
-- Added VisualPresets utility to provide easy way to switch between visual presets
+- Switched to Branch Output Replay Buffer for Replays
+- Option to map DiveCalc "Request Awards" message to replay trigger
+- Added VisualPresets utility to provide easy way to switch between visual presets and to help with upgrading with retaining at least some customizations
 - Added Competition Pacing utility for DiveCalc (not really related to Overlays)
 
 
@@ -25,7 +27,7 @@ At least 32.1.2 required
     - Synchro
     - Team (DiveCalc; DiveRecorder - when its bugs are resolved)
 
-- Event modes:
+- Event scenes:
     - Waiting for event displays
         - Countdown to next event
         - Event schedule
@@ -42,14 +44,14 @@ At least 32.1.2 required
     - Multiple camera support. Camera switches performed by hotkeys, not scene switching in OBS
     - Instant Replay (slow motion possible)
         - Various alternative transitions to instant replays/easy switch between them
-    - Instant Replay source can be set to specific camera in multiple camera setup or to currently active camera.
+    - Instant Replay source can be set either to specific camera in multiple camera setup or to currently active camera.
 
 - Video Scoreboard
     - Special scenes without live camera feed for display on venue scoreboard. Plays dive replays.
 
-- Simultaneous events ()
-    - Can switch between A and B *DiveRecorder* events. Data in overlays will be from current event.
-    - Anly A event for *DiveCalc*
+- Simultaneous events
+    - Can switch between A and B *DiveRecorder* events. Data in overlays will be from current event (not tested in real competition). No plans for concurrent events.
+    - Only A event for *DiveCalc*
 
 - Status/Common hotkeys board
 
@@ -80,7 +82,7 @@ Python 3.12 (latest supported by OBS). Set the path in OBS script settings.
 3. Import Scene Collection (Scenes/Diving_Streaming_and_Board.json). You will get "missing files" dialog, press "Search folder" and point it to the folder from step 2.
 4. Import Profile (Profile/DivingStreamingAndBoard)
 5. Open Tools/Scripts, add `diving_overlays.py` and `Utils/VisualPresets/visual_presets.py`\
-   **Note:** You don't need to copy the script file(s) to OBS script folder.
+   **Note:** You don't need to copy the script file(s) to OBS script folder, as in old days.
 6. Restart OBS.
 7. Cycle all F* hotkeys several times. Do the same if you remove and re-install the script.
 
@@ -91,23 +93,23 @@ See [the visual preset utility guide](Utils/VisualPresets/README.md) for the inc
 
 ### Notes when upgrading
 
-- v1.2 scripts are **incompatible** with v1.1 scene collection, therefore you will have to import included scene collection
-- remove the old *dive_recorder_overlays.py* script in OBS and add *diving_overlays.py*. Re-enter settings including the root directory and rankings options, and re-bind the rankings start stop hotkeys. The script restores the F1-F10 defaults.
-- Replacing scenes json with 1.2 version will replace **ALL** customizations that you did. This involves additional graphics you added or moved/removed, color/text changes etc.
+- v2.0 scripts are **incompatible** with v1.1 scene collection, therefore you will have to import included scene collection
+- remove the old *dive_recorder_overlays.py* script in OBS and add *diving_overlays.py*. Re-enter settings including the root directory and list options. The script restores the F4–F10 defaults.
+- Replacing scenes json with v2.0 will replace **ALL** customizations that you did. This involves additional graphics you added or moved/removed, color/text changes etc.
 
 #### Suggested upgrade path
 
 Use Visual Presets to transfer supported colors, image file paths, and text styling from your customized v1.1 collection. It does not transfer added/removed sources, their positions or sizes, text content, or other scene customizations.
 
 1. Export a backup of your customized v1.1 scene collection from OBS. Back up your package folder too, especially any custom graphics in `Media`.
-2. Extract the v1.2 bundle into a separate folder. Do not overwrite your customized v1.1 files.
+2. Extract the v2.0 bundle into a separate folder. Do not overwrite your customized v1.1 files.
 3. With your v1.1 collection active, rename `Livestream Elements` to `Livestream Elements Design`. Keep `Livestream Lists Header Design` and `Board Lists Design` unchanged. In the supplied v1.1.1 collection, schedule graphics are inside `OverlaySchedule` and are captured there; you do not need to rename its `Schedule` group or create a `Schedule Design` scene. If you renamed other scenes yourself, match them to the [utility's included scene names](Utils/VisualPresets/README.md#included-scenes).
-4. Add the **v1.2** `Utils/VisualPresets/visual_presets.py` through **Tools > Scripts** as a separate script. Do not run the v1.2 `diving_overlays.py` against the v1.1 collection.
-5. Enable gradient, solid color, image, and text sources. Leave **Source show/hide transitions** off for the initial migration. Enter a distinct preset name, such as `My v1.1 appearance`, and click **Save current appearance**. The JSON is saved in the v1.2 bundle's `Utils/VisualPresets/Saved` folder.
-6. Import the v1.2 scene collection as a separate collection and switch to it. Resolve its missing bundled files using the v1.2 folder, then replace the old overlay script and configure the new one as described above.
-7. Ensure the Visual Presets script is loaded in the v1.2 collection. Select the same source types, choose your saved preset, and click **Load selected preset**.
-8. Review the overlays and board scenes, and check the OBS script log for skipped sources. The utility restores only sources with matching names and types; changed or missing sources need manual adjustment. Loading image settings restores the old file paths, so keep those custom files available or select their new locations manually.
-9. Reapply layouts, additional graphics, and other unsupported customizations manually. Once satisfied, save a new v1.2 preset and export the upgraded scene collection.
+4. Add the **v2.0** `Utils/VisualPresets/visual_presets.py` through **Tools > Scripts** as a separate script. Do not run the v2.0 `diving_overlays.py` against the v1.1 collection.
+5. Enable gradient, solid color, image, and text sources. Leave **Source show/hide transitions** off for the initial migration. Enter a distinct preset name, such as `My v1.1 appearance`, and click **Save current appearance**. The JSON is saved in the v2.0 bundle's `Utils/VisualPresets/Saved` folder.
+6. Import the v2.0 scene collection as a separate collection and switch to it. Resolve its missing bundled files using the v2.0 folder, then replace the old overlay script and configure the new one as described above.
+7. Ensure the Visual Presets script is loaded in the v2.0 collection. Select the same source types, choose your saved preset, and click **Load selected preset**.
+8. Review the overlays and board scenes, and check the OBS script log for skipped sources. The utility restores only sources with matching names and types; changed or missing sources need manual adjustment. Loading image settings restores the old file paths, so keep those custom files available or select their new locations manually. Note, that v2.0 added separate sources for Start List, so design changes you made to old Rank/StartList Rnk_* sources will not carry over to Start List
+9. Reapply layouts, additional graphics, and other unsupported customizations manually. Once satisfied, save a new v2.0 preset and export the upgraded scene collection.
 
 Show/hide transitions can also be saved and loaded, but they require matching scene-item identities and may be skipped across versions. Renaming design scenes alone does not guarantee transition migration. Check any transferred transitions separately; global scene transitions are not included.
 
@@ -126,7 +128,7 @@ If you have bigger scoreboard, modify BoardRankings scene (it already has 10 lin
 1. In OBS Tools > Scripts, select **DiveCalc** as the scoring source. Set the HTTP port (default `8765`), path (default `/divecalc`), and optionally the allowed DiveCalc IPv4 address. Leave the address blank only on a trusted network.
 2. In DiveCalc, configure a Result Feed device for JSON over HTTP with URL `http://<OBS-PC-IP>:8765/divecalc`, using your chosen port and path. Attach `Display Awards` to `Accept Awards` and `Present Dive` to `Next Diver`.
 3. If the computers are separate, permit inbound TCP traffic to that port in Windows Firewall on the OBS PC, restricted to the scoring PC or trusted network. The receiver has no authentication or encryption: anyone who can reach it from an allowed address can put content on air.
-4. Select event A with F4. DiveCalc uses event A only; simultaneous events are not supported. Use F1-F3 to choose the display mode, then use DiveCalc's `Show Start List`, `Present Dive`, `Display Awards`, or `Show Results` commands as appropriate.
+4. Select event A with F4. DiveCalc uses event A only; simultaneous events are not supported. Use DiveCalc's `Show Start List`, `Present Dive`, `Display Awards`, or `Show Results` to populate the overlays, then take the corresponding scene live in OBS.
 5. Edit `Data/dive_descriptions.csv` under the configured root directory to adjust or add dive descriptions. The first field is the dive number without its position letter; changes are loaded when script settings are updated or OBS restarts. Missing descriptions display the position only.
 
 After OBS is restarted, disconnect and reconnect the DiveCalc device, then use `Show Results` to refresh the standings. DiveCalc may not reconnect automatically.
@@ -135,113 +137,129 @@ Team events are supported with one dive per round and 3, 5 or 7 judges scoring t
 Multiple dives per round and separate execution and synchronization judging panels are not supported for team events.\
 The banner shows the diver or pair performing the current dive.
 
-### DiveCalc display behavior
+#### Optional: trigger replay from Request Awards
+
+1. In **Tools > Scripts**, select DiveCalc and check **Enable replay control from DiveCalc**. The cooldown defaults to **5 seconds**: if the operator aborts a request and quickly requests awards again, the second press won't trigger another replay.
+2. In DiveCalc, add a **second** Result Feed device for JSON over HTTP. Point it to `http://<OBS-PC-IP>:8765/divecalc-replay`, using the same port as the main feed and the **DiveCalc replay HTTP path** shown in OBS. Assign **Present Judges** to **Request Awards**, and leave the other actions set to **None** on this device. Connect both devices. Don't use **Present Judges** manually on the replay device during the event: it also triggers replay.
+
+#### DiveCalc display behavior
 
 - Synchro and team displays use abbreviated names where available.
+- **Countdown** updates automatically to the event's scheduled start when you use *Present Event* or send other event information.
+It only changes for a start later today, using the OBS computer's local date and time Repeated information with the same start does not reload the countdown, and its display options remain unchanged.
 - Ranked competitors appear first in the standings, followed by guests and other unranked competitors in start order.
-Competitors marked Aborted or Disqualified appear last, with `DNF` or `DQ` instead of a score and no placing.
+- Competitors marked Aborted or Disqualified appear last, with `DNF` or `DQ` instead of a score and no placing.
 - Competitors marked **Outside competition** are treated as guests. Use  **Show Guest divers** to include or hide them.
 - Start lists use the competitors' start order.
 - Judge marks show the original awards. Dive points and totals include the  deductions or limits applied in DiveCalc. For synchro, penalty text identifies diver A, B, or both.
 - For an aborted or disqualified competitor, the banner shows `DNF` or `DQ` instead of a running total. Individual dive points and judge marks remain visible.
 
-TODO: Handle **Present Event** to set meet/event titles.
+Use **Present Event** to fill the Status dock before the first dive. Start and End show DiveCalc's times in the OBS computer's local time; missing times are left blank. DiveRecorder does not fill these time fields.
 
+#### Limitations
+
+During grouped events DiveCalc provides information about currently recorded event and not about the group as a whole - i.e. start and rankings lists will display divers only for that specific event, countdown will show the title of the event which was active when Present Event (or other) message was sent. Event title will change when recording will switch to the next event in the group. Set the same schedule for all events in the group to avoid confusion.
 
 ### DiveRecorder setup/operation
 
-No special network setup required for DiveRecorder (it broadcasts public UDP messages)
+No special network setup required for DiveRecorder (it broadcasts public UDP messages).
+But it should be noted that freezing of both OBS and DiveRecorder (on different machines) was observed, when we tried to run event on a local pool network. As per reccomendations from DiveRecorder, it's best to run a meet on a dedicated network (i.e. use dedicated wifi router)
 
 #### Pre-Event
 
-Start list will be populated only if you start Recording in Dive Recorder (and choose Use Scoreboards from menu). Start list will be populated automatically.\
-To show start list you need to be in Waiting for Event mode, otherwise ranking list will be shown even if you switch to *LiveStream - Waiting for Event - Start List* scene.\
-If there's more than one page in start list, it will scroll automatically (time each page is shown is managed in script settings)
+Start list will be (automatically) populated only if you start Recording in Dive Recorder (and choose Use Scoreboards from menu).\
+Take `LiveStream - Waiting for Event - Start List` live to show the start list.\
+If there's more than one page in start list, it will scroll automatically (time each page is shown is managed in script settings).
+Note, that if you are recording grouped events in DiveRecorder, start list (and rankings) will show all divers from that group.
 
-Use *LiveStream - Waiting for Event - \** scenes.
+Use `LiveStream - Waiting for Event - \*` scenes for pre-event information.
 
-Scoreboard will switch to corresponding scene automatically.
+To set **Countdown** to next event, set the time in the URL of the source `EventStartCountdown`.
 
 #### Event
 
-Once you start recording in Dive Recorder (do not forget to press **Use Scoreboards** in DR menu - otherwise overlays will not receive data!), switch to Event in Progress mode and *LiveStream* scene. You can manage overlay visibility/etc with **F5-9** keys.\
-In this scene/mode you can use hotkeys to record clips for Instant Replay
+Once you start recording in Dive Recorder (do not forget to press **Use Scoreboards** in DR menu - otherwise overlays will not receive data!), take the `LiveStream` scene live. You can manage overlay visibility/etc with **F5-9** keys.\
+In this scene you can use hotkey to trigger Replay Buffer save and replay last 5-6 seconds of selected camera feed.
 
 #### Event Completed
 
-Once Event is completed, red square in "Event Completed" status board will show up (but you will have to switch to Event Completed mode manually).\
-Use *LiveStream - Rankings \** scenes.\
-In Dive Recorder you can go to *Results* menu, choose corresponding event and press Display to send results to OBS. Rankings list will be filled.
+Once the event is completed, event name in the status dock will be highlighted green.\
+Take `LiveStream - Rankings` live when you want to show the results.\
+**Event Group specifics:**\
+- If you simply switched to `LiveStream - Rankings` scene, it will list all ranked divers from the group.
+- To display results of individual event from the group, go to *Results* menu in DiveRecorder, choose corresponding event and press Display to send results to OBS, then switch to `LiveStream - Rankings` scene.
 
 ### Camera setup
 
 Most likely you will need to add and use your specific camera source(s).\
 Up to 3 simultanous cameras are supported "out of the box" - to add more, you will need to change/add Advanced Scene Switcher macros.
 
-Add your camera source to one of *Camera1..2* scenes. Scene can contain multiple cameras, the one that is set to visible (or is "on top") will be shown when you select that camera number.
+**Do NOT** add your camera sources to main `LiveStream*` scenes.
+Add your camera source to one of `Camera1..3` scenes. Scene can contain multiple cameras, the one that is set to visible (or is "on top") will be shown when you select that camera number.
 
 One of Camera scenes contain Fake Camera media source, that you can point to, e.g. video recording of actual competition, enable it and use it to test and learn operations (Instant Replay will work too)
 
+It's OK to remove/add/change camera sources to these scenes, but I suggest you keep `Main` source (just point to whatever you like), if you want `Training` scene to work.
+
 ### Instant replay setup
 
-To use currently active camera as a source for Instant Replay:
-    - Set *Video Source for Replay/Active Video Source* to visible, and hide *Video Source for Replay/Camera1..3* sources.
-To use specific camera:
-    - Set corresponding source *Video Source for Replay/Camera1..3* to visible, hide other sources.
+To use *currently active camera* as a source for Instant Replay:
+    - Set `Video Source for Replay/Active Video Source` to visible, and hide `Video Source for Replay/Camera1..3` sources.
+To use *specific camera*:
+    - Set corresponding source `Video Source for Replay/Camera1..3` to visible, hide other sources.
 
-This is convenient if you would like to stream dive in real time switching between various cameras, but always show dive repeat from specific camera. E.g some dives look good from the back, but side camera is more "technical".
+This is convenient if you would like to stream dive in real time switching between various cameras, but always show dive replay from specific camera.
 
-You can setup and switch between multiple Instant Replay transitions..
-
-**How to switch between Instant Replay transitions:**
-- in *Instant Replay Scene* make corresponding Replay Scene visible and hide others
+You can setup multiple Instant Replay transitions in `Replay Scene 1..3` and switch between them by making corresponding subscene visible in `Instant Replay Scene` and hiding the others.
 
 I've included DaVinci Resolve project for creating Stinger transitions video, but I think it stores absolute paths, so you will have to relink media if you want to use it.
 
 **Notes:**
-- Replay clips are placed in Replay folder.  This folder is not cleaned-up - take care of it! Next time you start OBS after cleanup, you might get error about missing replay file. Ignore it.
-- Why not use "Native" OBS studio Replay buffer? It records the main stream, which might include overlays, camera switches, etd. Not good for replay. I will have to investigate "Branch Output" Replay buffers.
-- I also noticed that sometimes Media Source refuses to play. OBS restart usually helps.
-- There's some lag between hotkey press and recording. Get some practice, use Fake Camera!
-- Replay clips are limited to 10s - recording will stop automatically. Some divers take their time on the board, and if you realize that that's the case, cut recording short without triggering replay and start again (see hotkeys).
-- Replay is played both in LiveStream and on Scoreboard scenes (beware if your Scoreboard is low res - but you will have to modify scenes to fit it anyway).
+- Replay clips are placed in Replay folder. This folder is not cleaned-up - take care of it! Next time you start OBS after cleanup, you might get error about missing replay file. Ignore it.
+- Clips are now saved from Branch Output Replay Buffer (on `Video Source For Replays` scene). Recommended settings (default settings produced inconsistent length clips):
+    - Keyframe: 1s
+    - CBR
+    - Bitrate: 15000 Kbps
+    - Tuning: High quality
+    - Multipass Mode: Single pass
+- Replay is played both in LiveStream and on Scoreboard scenes.
 
-TODO: investigate branch output replay buffers and if setting keyframes to 1s helps with replay buffer length unpredictability
+### Overlay Design, Media
 
-### Media
-
-Recommendations for previous script versions were to replace predefined-name media files with your versions,
-but introduction of *Visual Presets* utility allows much more flexibility and ability to quickly switch between color schemes/graphics.\
-It, however, does not enable quick switching between various layout designs.
+When customizing overlays/scoreboard display:
+- **don't** rename/delete of existing scenes and sources or change structure, overlay management depends on it
+- can change text field fonts and font size, but be careful - some sources are shared, so changing it in one scene might affect other scenes.
+- beware of text overflows when changing field sizes, etc.
+- text fields with "custom extents" aren't good at text alignment
+- if shipped template is OK for you and you just want to change some colors, add logos/graphics, you can use included *Visual Presets* utility for quick prototyping and switches between color schemes/graphics.
+It might also help you to transfer at least some of your customizations if the next script version also has scene collection changes.
 
 ## Operation
 
 ### Scenes
 
-- use *LiveStream \** scenes for streaming.
-- use *ProjectorScreen Composite* for HD Video scoreboard (1920x1080): Right click on scene->Open Scene Projector->Select scoreboard display.
+- use `LiveStream \*` scenes for streaming.
+- use `ProjectorScreen Composite` for HD Video scoreboard (1920x1080): Right click on scene->Open Scene Projector->Select scoreboard display. This scene has subscenes that follow active LiveStream scenes - i.e. when you switch to `LiveStream`, scoreboard shows event info display, when you switch to `LiveStream - Rankings`, rankings list is automatically shown in the scoreboard scene too. When in "LiveStream", scoreboard will also show dive replays.
 
-### Countdown
+#### Schedule
 
-DiveRecorder:
-    - Set the time in the URL of the source.
-DiveCalc:
-    - Updates automatically to the event's scheduled start when you use *Present Event* or send other event information. It only changes for a start later today, using the OBS computer's local date and time Repeated information with the same start does not reload the countdown, and its display options remain unchanged.
+Enter your meet schedule in *Data/schedule.txt* file (DiveCalc has schedule, but it doesn't broadcast it)
 
-Meet title will populated be when you perform some actions in DiveRecorder/Divecalc - e.g. start Recording or Display Results
+#### Special scenes
+
+- `LiveStream - Camera Feed` - provides active camera feed to both livestream *and scoreboard*
+- `LiveStream - Training` - adds 20s delay to `Main` camera feed and displays it on scoreboard, to aid divers in warmup/training. Note, that if you switch to this scene while `Camera1` is selected, stream video will also be delayed. For seamless streaming switch to Cam2/3.
+- `LiveStream - Highlights` - plays clips from *Replay* folder to both livestream and scoreboard.
+
+Learn how all this works together by using "Window" projector on the `ProjectorScreen Composite` scene.
 
 ### Main Hotkeys
-
-**Scene controls:**
-- **F1** - switch to Waiting for Event scene/mode
-- **F2** - switch to Event in Progress scene/mode
-- **F3** - switch to Event Completed scene/mode
 
 **Event controls:**
 - **F4** - toggle between A and B events
 
 **Overlay controlls:**
-- **F5** - hide overlays temporary, clear scoreboard screen until next update from DiveRecorder
+- **F5** - hide overlays temporary, clear scoreboard screen until next update from scoring source
 - **F6** - redisplay top overlay, no effect in scoreboard
 - **F7** - redisplay all overlays, redisplay scoreboard
 - **F8** - disable overlays, clear scoreboard until re-enabled
@@ -249,17 +267,13 @@ Meet title will populated be when you perform some actions in DiveRecorder/Divec
 - **F10** - toggle position of top overlay
 
 **Camera/replays:**
-- **Num 0** - start recording for instant replay
-- **Ctrl-Num 0** - stop recording and show instant replay
-- **Ctrl-Alt-Num 0** - stop recording
+- **Ctrl-Num 0** - save replay buffer and show instant replay (shown on both livestream and scoreboard)
 
 - **Ctrl-Num 1** - switch livestream to Camera1
 - **Ctrl-Num 2** - switch livestream to Camera2
 - **Ctrl-Num 3** - switch livestream to Camera3
 
 - **Num +** - show/hide instant replay
-- **Num -** - show repeats (repeats are played until switched to different camera)
-
 
 ## Development
 
@@ -267,16 +281,16 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for how the scripts work and communicate.
 
 ## Screnshots
 
-(not changed for v1.1.0, but general looks hasn't changed much (too lazy to update))
-
 ### Overlays
-![Schedule](Screenshots/DivingOverlays_Scrn_Schedule.jpg)
+![Countdown](Screenshots/01_Countdown.jpg)
 
-![Pre-dive](Screenshots/DivingOverlays_Scrn_NextDiver1.jpg)
+![Start List](Screenshots/02_StartList.jpg)
 
-![Scores](Screenshots/DivingOverlays_Scrn_Scores1.jpg)
+![Dive/Diver info](Screenshots/03_DiveInfo.jpg)
 
-![Rankings](Screenshots/DivingOverlays_Scrn_Rankings1.png)
+![Scores](Screenshots/05_Scores.jpg)
+
+![Rankings](Screenshots/08_Rankings.jpg)
 
 ### Scoreboard
 
@@ -294,7 +308,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for how the scripts work and communicate.
 - Multiple language support (where I have control - e.g. dive descripions come from DiveRecorder)
 
 ### Long term
-- v2.0 - decouple scene collection from the script - make the mapping configurable
+- v3.0 - decouple scene collection from the script - make the mapping configurable
 
 ## Update log
 

@@ -16,13 +16,13 @@ import ipaddress
 from typing import Union
 
 # local imports
-from datatypes import DiveMessage, DiveListRecord, DiveUpdate, EventStartUpdate, RankingsUpdate
+from datatypes import DiveMessage, DiveListRecord, DiveUpdate, EventDetails, EventStartUpdate, RankingsUpdate
 from diverecorder_adapter import adapt_dive, adapt_rankings
 from overlay_controller import apply_dive, apply_rankings, complete_event
 from overlay_script_common import dvov_script_properties, dvov_script_defaults, dvov_script_update, dvov_script_load, dvov_script_unload
 from obs_utils import is_source_available, log_info_if_debug, update_event_countdown
-from enums import (EventABGrp, EventInfo, IndividualAwards, JudgeAwardsBoardGrp,
-                   MainBoardGrp, PostEventGrp, RankingsSrc, SynchroAwards, TVBannerGrp)
+from enums import (EventABGrp, EventInfo, EventInfoGrp, IndividualAwards, JudgeAwardsBoardGrp,
+                   MainBoardGrp, RankingsSrc, StartListSrc, SynchroAwards, TVBannerGrp)
 from update_mailbox import UpdateMailbox
 from divecalc_adapter import parse_descriptions
 from divecalc_receiver import DiveCalcReceiver
@@ -39,19 +39,26 @@ selected_scoring_source = "diverecorder"
 receiver = None
 transport_config = None
 script_loaded = False
-# OBS can load the script before its scene sources. A saved provider different
-# from the default triggers a reset at startup, so defer that reset until ready.
+replay_enabled = False
+replay_trigger_signal = ""
+REPLAY_CONDITION_NAME = "DiveCalc Request Awards received"
+DEFAULT_REPLAY_PATH = "/divecalc-replay"
+DEFAULT_REPLAY_COOLDOWN = 5
+# OBS can load the script before its scene sources; defer startup resets.
 startup_reset_pending = False
 startup_reset_attempts = 0
 STARTUP_RESET_MAX_ATTEMPTS = 50  # 200 ms timer intervals, approximately 10 seconds
 # Mirror the text, file and status sources written by set_event_a's reset.
-# Keep this list in sync with overlay_data.clear_data and rankings.clear_data.
+# Keep this list in sync with overlay_data.clear_data and the list sources.
 STARTUP_RESET_SOURCES = (
-    EventABGrp.AActive, EventABGrp.BActive, PostEventGrp.EventCompleted,
+    EventABGrp.AActive, EventABGrp.BActive, EventInfoGrp.EventCompleted,
+    EventInfoGrp.MeetTitle, EventInfoGrp.EventTitle, EventInfoGrp.StartTime, EventInfoGrp.EndTime,
+    EventInfoGrp.EventType, EventInfoGrp.NoOfJudges,
     EventInfo.Info, EventInfo.Title, EventInfo.DiverNo, EventInfo.RoundNo,
     TVBannerGrp.Diver, TVBannerGrp.Flag, TVBannerGrp.Rank, TVBannerGrp.Total,
     MainBoardGrp.Flag1, MainBoardGrp.Flag2, MainBoardGrp.Diver1, MainBoardGrp.Diver2,
-    RankingsSrc.HeaderMeet, RankingsSrc.HeaderEvent, RankingsSrc.HeaderListType,
+    RankingsSrc.HeaderMeet, RankingsSrc.HeaderEvent,
+    StartListSrc.HeaderMeet, StartListSrc.HeaderEvent,
 ) + tuple(
     f"{prefix}{index}"
     for prefix, count in (
@@ -71,9 +78,6 @@ debug = False
 # internal state
 activeId = 0
 id_ = 0
-
-# flag to indicate if rankings retrieval and update is enabled (script setting)
-rankings_enabled = False
 
 # UDP socket and polling
 udp_sock: Union[socket.socket, None] = None
@@ -272,17 +276,13 @@ def process_udp_message(k: str):
         apply_dive(adapt_dive(parse_dive_message(parts)))
 
 
-    elif parts[0] == "UPDATE" and rankings_enabled:
-        if rankings_enabled:
-            # Example: UPDATE|a|DIVING_CONTUPER|1|192.168.1.1|C:\ProgramData\MDT\DiveRecorder\Xfer\Update.txt|^
-            if len(parts) >= 6:
-                ip_addr = parts[4]
-
-                dive_recorder_message_filename = os.path.basename(parts[5])  # just the filename, e.g.
-                if dive_recorder_message_filename == "Update.txt":
-                    fetch_update_file_async(ip_addr, dive_recorder_message_filename)
-                else:
-                    obs.script_log(obs.LOG_WARNING, f"Received unrecognized remote file reference: {dive_recorder_message_filename}")
+    elif parts[0] == "UPDATE" and len(parts) >= 6:
+        ip_addr = parts[4]
+        dive_recorder_message_filename = os.path.basename(parts[5])
+        if dive_recorder_message_filename == "Update.txt":
+            fetch_update_file_async(ip_addr, dive_recorder_message_filename)
+        else:
+            obs.script_log(obs.LOG_WARNING, f"Received unrecognized remote file reference: {dive_recorder_message_filename}")
 
     elif parts[0] == "AVIDEO":
         # AVIDEO|a|EMEA300365|1|ENDOFEVENT|^
@@ -337,10 +337,11 @@ def udp_timer_callback():
             if isinstance(update, DiveUpdate):
                 apply_dive(update)
             elif isinstance(update, RankingsUpdate):
-                if rankings_enabled:
-                    apply_rankings(update)
-                else:
-                    apply_rankings(update, show_rankings=False)
+                apply_rankings(update)
+            elif isinstance(update, EventDetails):
+                # Metadata-only messages update titles without touching lists,
+                # the current dive, or the countdown timer.
+                state_controls.dvov_state_store_event(update)
             elif isinstance(update, EventStartUpdate):
                 # Browser updates belong on the OBS thread, including Present Event.
                 update_event_countdown(update.start_time, debug_enabled=debug)
@@ -385,20 +386,24 @@ def udp_timer_callback():
 
 # ---------- OBS script lifecycle ----------
 def script_description():
-    return "<center><h2>Diving Overlays v1.2.0 (beta)</h2></center><p>Display competition data from DiveRecorder or DiveCalc using the Diving Streaming and Board scene collection.</p>"
+    return "<center><h2>Diving Overlays v2.0.0 (beta.1)</h2></center><p>Display competition data from DiveRecorder or DiveCalc using the Diving Streaming and Board scene collection." \
+        "<br>Contact diving.overlays.obs@gmail.com for support or " \
+        '<a href="https://github.com/RasiusM/DivingOverlaysAndBoard/issues">file an issue on GitHub</a></p>'
 
 
-def set_scoring_source_visibility(props, source):
+def set_scoring_source_visibility(props, source, enable_replay):
     """Show the selected source's settings without changing their saved values."""
     obs.obs_property_set_visible(obs.obs_properties_get(props, "udp_polling_enabled"), source == "diverecorder")
-    for name in ("divecalc_port", "divecalc_path", "divecalc_allowed_ip"):
+    for name in ("divecalc_port", "divecalc_path", "divecalc_allowed_ip", "divecalc_replay_enabled"):
         obs.obs_property_set_visible(obs.obs_properties_get(props, name), source == "divecalc")
+    for name in ("divecalc_replay_path", "divecalc_replay_cooldown"):
+        obs.obs_property_set_visible(obs.obs_properties_get(props, name), source == "divecalc" and enable_replay)
 
 
 def scoring_source_modified(props, property, settings):
     """Refresh property visibility when OBS changes the scoring source."""
     source = obs.obs_data_get_string(settings, "scoring_source") or "diverecorder"
-    set_scoring_source_visibility(props, source)
+    set_scoring_source_visibility(props, source, obs.obs_data_get_bool(settings, "divecalc_replay_enabled"))
     # Tell OBS to rebuild the property UI with the updated visibility.
     return True
 
@@ -418,9 +423,13 @@ def script_properties():
     obs.obs_properties_add_int(props, "divecalc_port", "DiveCalc HTTP port", 1024, 65535, 1)
     obs.obs_properties_add_text(props, "divecalc_path", "DiveCalc HTTP path", obs.OBS_TEXT_DEFAULT)
     obs.obs_properties_add_text(props, "divecalc_allowed_ip", "Allowed DiveCalc IPv4 address (optional)", obs.OBS_TEXT_DEFAULT)
+    replay = obs.obs_properties_add_bool(props, "divecalc_replay_enabled", "Enable replay control from DiveCalc")
+    obs.obs_properties_add_text(props, "divecalc_replay_path", "DiveCalc replay HTTP path", obs.OBS_TEXT_DEFAULT)
+    obs.obs_properties_add_int(props, "divecalc_replay_cooldown", "Replay request cooldown (seconds)", 1, 60, 1)
     obs.obs_property_set_modified_callback(source, scoring_source_modified)
+    obs.obs_property_set_modified_callback(replay, scoring_source_modified)
     # OBS can recreate the property list without applying modification callbacks.
-    set_scoring_source_visibility(props, selected_scoring_source)
+    set_scoring_source_visibility(props, selected_scoring_source, replay_enabled)
 
     return props
 
@@ -433,21 +442,25 @@ def script_defaults(settings):
     obs.obs_data_set_default_int(settings, "divecalc_port", 8765)
     obs.obs_data_set_default_string(settings, "divecalc_path", "/divecalc")
     obs.obs_data_set_default_string(settings, "divecalc_allowed_ip", "")
+    obs.obs_data_set_default_bool(settings, "divecalc_replay_enabled", False)
+    obs.obs_data_set_default_string(settings, "divecalc_replay_path", DEFAULT_REPLAY_PATH)
+    obs.obs_data_set_default_int(settings, "divecalc_replay_cooldown", DEFAULT_REPLAY_COOLDOWN)
 
     dvov_script_defaults(settings)
 
 def script_update(settings):
-    global udp_polling_enabled, debug, rankings_enabled, descriptions, selected_scoring_source
+    global udp_polling_enabled, debug, descriptions, selected_scoring_source
+    global replay_enabled
     log_info_if_debug(debug, "------------------------------ script_update() called")
 
     dvov_script_update(settings)
 
     debug = obs.obs_data_get_bool(settings, "debug")
-    rankings_enabled = obs.obs_data_get_bool(settings, "rankings_enabled")
 
     udp_polling_enabled = obs.obs_data_get_bool(settings, "udp_polling_enabled")
     source = obs.obs_data_get_string(settings, "scoring_source") or "diverecorder"
     selected_scoring_source = source
+    replay_enabled = obs.obs_data_get_bool(settings, "divecalc_replay_enabled")
     path = obs.obs_data_get_string(settings, "divecalc_path") or "/divecalc"
     port = obs.obs_data_get_int(settings, "divecalc_port")
     allowed_ip = obs.obs_data_get_string(settings, "divecalc_allowed_ip").strip()
@@ -470,6 +483,69 @@ def script_update(settings):
         elif receiver:
             receiver.server.descriptions = descriptions
             receiver.server.debug = debug
+        if receiver:
+            if replay_enabled:
+                try:
+                    receiver.configure_replay(
+                        obs.obs_data_get_string(settings, "divecalc_replay_path").strip(),
+                        obs.obs_data_get_int(settings, "divecalc_replay_cooldown"),
+                    )
+                except ValueError as error:
+                    receiver.configure_replay(None)
+                    obs.script_log(obs.LOG_ERROR, f"DiveCalc replay control disabled: {error}")
+            else:
+                receiver.configure_replay(None)
+
+
+def _check_replay_condition(data):
+    current_receiver = receiver
+    pending = current_receiver is not None and current_receiver.take_replay_request()
+    reply = obs.calldata_create()
+    try:
+        obs.calldata_set_int(reply, "completion_id", obs.calldata_int(data, "completion_id"))
+        obs.calldata_set_bool(reply, "result", pending)
+        obs.signal_handler_signal(
+            obs.obs_get_signal_handler(), obs.calldata_string(data, "completion_signal_name"), reply
+        )
+    finally:
+        obs.calldata_destroy(reply)
+
+
+def _register_replay_condition():
+    global replay_trigger_signal
+    data = obs.calldata_create()
+    try:
+        obs.calldata_set_string(data, "name", REPLAY_CONDITION_NAME)
+        obs.calldata_set_ptr(data, "default_settings", None)
+        if (obs.proc_handler_call(obs.obs_get_proc_handler(), "advss_register_script_condition", data)
+                and obs.calldata_bool(data, "success")):
+            replay_trigger_signal = obs.calldata_string(data, "trigger_signal_name")
+            obs.signal_handler_connect(obs.obs_get_signal_handler(), replay_trigger_signal, _check_replay_condition)
+    finally:
+        obs.calldata_destroy(data)
+
+
+def _retry_replay_condition_registration():
+    obs.timer_remove(_retry_replay_condition_registration)
+    _register_replay_condition()
+    if not replay_trigger_signal:
+        obs.script_log(obs.LOG_WARNING, "Could not register the DiveCalc replay condition. Check Advanced Scene Switcher scripting support.")
+
+
+def _unregister_replay_condition():
+    global replay_trigger_signal
+    if not replay_trigger_signal:
+        return
+    obs.signal_handler_disconnect(obs.obs_get_signal_handler(), replay_trigger_signal, _check_replay_condition)
+    replay_trigger_signal = ""
+    data = obs.calldata_create()
+    try:
+        obs.calldata_set_string(data, "name", REPLAY_CONDITION_NAME)
+        if not (obs.proc_handler_call(obs.obs_get_proc_handler(), "advss_deregister_script_condition", data)
+                and obs.calldata_bool(data, "success")):
+            obs.script_log(obs.LOG_WARNING, "Could not deregister the DiveCalc replay condition.")
+    finally:
+        obs.calldata_destroy(data)
 
 
 def script_load(settings):
@@ -478,6 +554,9 @@ def script_load(settings):
 
     dvov_script_load(settings)
 
+    _register_replay_condition()
+    if not replay_trigger_signal:
+        obs.timer_add(_retry_replay_condition_registration, 1000)
     script_loaded = True
     script_update(settings)
     init()
@@ -499,11 +578,12 @@ def _restart_transport(config):
     transport_config = config
     last_message_text = ""
     warned_inactive = False
-    if old_source != scoring_source:
+    if initial_start or old_source != scoring_source:
         # Clear cached state immediately; only the OBS source reset must wait.
         state_controls.latest_dives.clear()
         state_controls.completed_slots.clear()
         state_controls.event_names.clear()
+        state_controls.event_headers.clear()
         # Subsequent provider switches reset immediately unless startup is still
         # waiting for sources. The timer performs any deferred reset once.
         if initial_start or startup_reset_pending:
@@ -546,12 +626,14 @@ def script_unload():
     # Stop consumers and invalidate publishers before clearing shared state.
     # Common cleanup also removes timers registered by the helper modules.
     obs.timer_remove(udp_timer_callback)
+    obs.timer_remove(_retry_replay_condition_registration)
     script_loaded = False
     transport_config = None
     startup_reset_pending = False
     if receiver:
         receiver.stop()
         receiver = None
+    _unregister_replay_condition()
     transport_generation = mailbox.new_token()
     dvov_script_unload()
     if udp_sock:

@@ -46,6 +46,9 @@ DiveRecorder conventions translated by the adapter:
 - Blank J1 means upcoming dive; any J1 value, including `0`, means awards.
 - A REFEREE message reopens a completed event.
 - Negative rank means guest diver; zero rank is treated as guest/unranked.
+- A positive rank with `0` in the third list field is treated as unranked.
+  First-round captures showed `0` before acceptance and `1` after acceptance,
+  even when a score was corrected to a failed dive worth `0.00`.
 - Penalty reason codes are mapped to English text.
 
 ## Threads And Timers
@@ -133,10 +136,22 @@ Every DiveCalc action can also publish an independent `EventStartUpdate` from
 `event.startTime` (Unix milliseconds), including Present Event and otherwise
 unsupported overlay presentations. On the OBS timer, starts later today in the
 computer's local timezone update the `EventStartCountdown` browser source.
+Meet and event titles are independent of the timer: title-bearing messages
+update the selected slot's Status and Countdown text sources even if no
+start time is available or the message has no dive or standings to render.
 The helper replaces all `date` query parameters with one ISO datetime, preserving
 other URL options and the fragment. An equivalent existing target is not reloaded.
 Missing starts are ignored; invalid supplied starts are logged without rejecting
 otherwise usable overlay data.
+
+Replay control optionally enables a separate POST path on the same listener,
+with the same source-IP restriction. Only the `judges` action on that path is
+treated as Request Awards; it never enters the overlay mailbox. A monotonic
+cooldown suppresses repeats from the last accepted request. At most one trigger
+is pending, and it expires after two seconds to prevent late playback actions.
+The Advanced Scene Switcher script condition consumes this trigger under the
+receiver's publish lock. Its registration follows the script lifecycle, not
+the replay checkbox.
 
 ### Rankings And Result Status
 
@@ -149,10 +164,10 @@ ordering, including DiveRecorder signed-rank normalization and zero-rank guests.
   not been verified in a live capture.
 - These entries normalize to rank zero, the corresponding `RankingStatus`, and
   `is_guest=False`. Their rank column is blank and their score contains the status.
-- Other zero/missing ranks receive `RankingStatus.Unranked`. A finite nonnegative
+- Other zero/missing ranks receive `RankingStatus.Unranked`. A finite positive
   numeric result with no `pending` key and missing/zero rank is classified as
   Guest, matching the captured outside-competition pattern. Blank/unknown results,
-  malformed ranks, and any present `pending` key do not establish Guest status.
+  zero totals, malformed ranks, and any present `pending` key do not establish Guest status.
 - Ranked entries sort by rank. Explicit unranked/guest entries follow in start
   order, then DNS/DNF/DQ entries in start order. Start-list mode ignores these
   groups and sorts all included entries by start position.

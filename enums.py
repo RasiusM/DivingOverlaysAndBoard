@@ -1,4 +1,4 @@
-from enum import Enum, StrEnum
+from enum import StrEnum
 
 # Enums for source names and group names to avoid hardcoding strings throughout the codebase
 
@@ -16,9 +16,6 @@ class TVBannerGrp(StrEnum):
     Total = "Total"
     Rank = "Position_Rank"
     Diver = "Diver"
-
-class SynchroLabelsGrp(StrEnum):
-    GroupName = "SynchroLabels"
 
 class SynchroAwards(StrEnum):
     JudgesGrp11 = "SynchroAwards11"
@@ -80,22 +77,22 @@ class RankingsSrc(StrEnum):
     ScorePrefix = "Rnk_Score "
     HeaderMeet = "Rnk_MeetTitle"
     HeaderEvent = "Rnk_EventTitle"
-    HeaderListType = "Rnk_ListType"
     ScoreBackground = "Rnk_ScoreBackground"
-    # not exactly rankings sources - used in rankings and pre-event scenes
-    HeaderArt = "HeaderArt"
-    HeaderArtFile = "header_art.png"
-    HeaderLogo = "HeaderLogo"
-    HeaderLogoFile = "header_logo.png"
-    ScheduleText = "ScheduleText"
-    ScheduleTextFile = "schedule.txt"
+
+
+# Start list sources
+class StartListSrc(StrEnum):
+    LinePrefix = "StartListLine "
+    BoardLinePrefix = "BoardStartListLine "
+    NamePrefix = "StrtLst_Name "
+    PositionPrefix = "StrtLst_Position "
+    TeamPrefix = "StrtLst_Team "
+    HeaderMeet = "StrtLst_MeetTitle"
+    HeaderEvent = "StrtLst_EventTitle"
+
 
 # Instant Replay
 class InstantReplaySrc(StrEnum):
-    Curtain = "Curtain" # source used as curtain to move-in/move-out effect for replay video
-    CurtainFile = "curtain.png"
-    CurtainLogo = "CurtainLogo"
-    CurtainLogoFile = "curtain_logo.png"
     # Replay video source and filter settings
     RecScene = "Video Source for Replay"
     RecSceneFilter = "BO: Replay Video Source"
@@ -108,27 +105,23 @@ class InstantReplaySrc(StrEnum):
 
 
 # Status control sources
-class PreEventGrp(StrEnum):
-    GroupName = "PreEvent"
-    Active = "PreEvent_Background_Active"
-
-class InProgrGrp(StrEnum):
-    GroupName = "InProgr"
-    Active = "InProgr_Background_Active"
-class PostEventGrp(StrEnum):
-    GroupName = "PostEvent"
-    Active = "PostEvent_Background_Active"
-    EventCompleted = "PostEvent_Event_Completed"
-
 class EventABGrp(StrEnum):
     AActive = "EventAB_Background_A_Active"
     BActive = "EventAB_Background_B_Active"
 
+class CountdownSrc(StrEnum):
+    MeetTitle = "Countdown_MeetTitle"
+    EventTitle = "Countdown_EventTitle"
+
+
 class EventInfoGrp(StrEnum):
+    MeetTitle = "Status_MeetTitle"
+    EventTitle = "Status_EventTitle"
+    StartTime = "StartTime"
+    EndTime = "EndTime"
+    EventCompleted = "Event_Completed"
     EventType = "Event_Type"
     NoOfJudges = "No_Of_Judges"
-    Individual = "EventInfo_Background_Individual"
-    Synchro = "EventInfo_Background_Synchro"
 
 class DisableOvrlGrp(StrEnum):
     Status = "DisableOvrl_Status"
@@ -144,10 +137,3 @@ class TopOvrlPosGrp(StrEnum):
 class TopOverlayGrp(StrEnum):
     Left = "TopLeft"
     Right = "TopRight"
-
-# Other enums
-class EventMode(Enum):
-    StartList = 1
-    Event = 2
-    Rankings = 3
-    Undefined = 4

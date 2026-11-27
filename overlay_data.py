@@ -8,7 +8,7 @@ else:
 from datatypes import DivePhase, DiveUpdate
 from obs_utils import compact_award, center_score, set_filter_path, set_source_string, set_source_file, set_source_visibility, log_info_if_debug, set_vlc_playlist, is_source_available
 from enums import (DiveInfoBoardGrp, EventInfo, IndividualAwards, InstantReplaySrc, JudgeAwardsBoardGrp, MainBoardGrp, SynchroLabelsBoardGrp,
-                   TVBannerGrp, SynchroAwards, SynchroLabelsGrp, DiveInfoGrp, AwardsCommonGrp)
+                   TVBannerGrp, SynchroAwards, DiveInfoGrp, AwardsCommonGrp)
 
 import os
 
@@ -54,8 +54,6 @@ def clear_data():
     set_source_visibility(IndividualAwards.JudgesGrp5, False)
     set_source_visibility(IndividualAwards.JudgesGrp3, False)
 
-    # set_source_visibility(SynchroLabelsGrp.GroupName, False)
-
     set_source_visibility(SynchroAwards.JudgesGrp11, False)
     set_source_visibility(SynchroAwards.JudgesGrp9, False)
     set_source_visibility(SynchroAwards.JudgesGrp7, False)
@@ -80,7 +78,6 @@ def clear_data():
 
 def set_synchro_judge_number(count_judges: int):
     # overlay synchro judge awards and labels visibility
-    # set_source_visibility(SynchroLabelsGrp.GroupName, (count_judges > 0))
     set_source_visibility(SynchroAwards.JudgesGrp11, (count_judges == 11))
     set_source_visibility(SynchroAwards.JudgesGrp9, (count_judges == 9))
     set_source_visibility(SynchroAwards.JudgesGrp7, (count_judges == 7))
@@ -315,7 +312,7 @@ def set_source_paths():
         obs.timer_remove(set_source_paths) # stop retrying, but still attempt to set source paths one last time (which will log warnings if sources don't exist)
 
     # Recording and replay video path for Branch Output and Dir Watcher filters
-    # Branch Output filter, when enabled, records video currently being played in the source
+    # Branch Output filter, when enabled, buffers the video currently being played in the source for instant replay purposes
     # Dir Watcher filter watches the folder and updates the source with the latest video file (used for instant replay)
     recording_video_path = os.path.join(rootDir, "Replay")
     if not is_source_available(InstantReplaySrc.RecScene):

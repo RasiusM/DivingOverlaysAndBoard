@@ -127,6 +127,9 @@ class EventDetails:
     diver_count: str = ""
     finished: Optional[bool] = None
     event_type: Optional[EventType] = None
+    event_id: str = ""
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
 
 
 @dataclass(frozen=True)
@@ -178,10 +181,19 @@ class RankingEntry:
     status: Optional[RankingStatus] = None
 
 
+class ListTarget(Enum):
+    """Which list(s) to update, independent of the scene currently on air."""
+
+    StartList = "start_list"
+    Results = "results"
+    Both = "both"
+
+
 @dataclass(frozen=True)
 class RankingsUpdate:
-    """An event header and its complete list, delivered as one snapshot."""
+    """An event header and a full replacement for the targeted list(s)."""
 
     event: EventDetails
     entries: Tuple[RankingEntry, ...]
+    target: ListTarget = ListTarget.Both
 

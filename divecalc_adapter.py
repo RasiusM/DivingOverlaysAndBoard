@@ -5,7 +5,7 @@ import re
 from dataclasses import replace
 from datetime import datetime, timezone
 
-from datatypes import DivePhase, DiveUpdate, EventDetails, EventStartUpdate, EventType, RankingEntry, RankingsUpdate, RankingStatus
+from datatypes import DivePhase, DiveUpdate, EventDetails, EventStartUpdate, EventType, ListTarget, RankingEntry, RankingsUpdate, RankingStatus
 from diverecorder_adapter import PENALTY_TEXT
 
 
@@ -24,19 +24,23 @@ def parse_descriptions(text, warn=lambda message: None):
     return descriptions
 
 
-def adapt_event_start(payload, warn=lambda message: None):
-    """Read DiveCalc's Unix-millisecond start independently of the action."""
-    event = payload.get("event")
-    if not isinstance(event, dict) or event.get("startTime") is None:
+def _event_time(event, key, warn):
+    if not isinstance(event, dict) or event.get(key) is None:
         return None
-    value = event["startTime"]
+    value = event[key]
     try:
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError("startTime must be a number")
-        return EventStartUpdate(datetime.fromtimestamp(value / 1000, timezone.utc))
+            raise ValueError(f"{key} must be a number")
+        return datetime.fromtimestamp(value / 1000, timezone.utc)
     except (ValueError, OverflowError, OSError):
-        warn("Invalid DiveCalc event startTime")
+        warn(f"Invalid DiveCalc event {key}")
         return None
+
+
+def adapt_event_start(payload, warn=lambda message: None):
+    """Read DiveCalc's Unix-millisecond start independently of the action."""
+    start = _event_time(payload.get("event"), "startTime", warn)
+    return EventStartUpdate(start) if start is not None else None
 
 
 def _text(value):
@@ -65,7 +69,9 @@ def _is_guest(entry, status):
         score = float(entry.get("result"))
     except (TypeError, ValueError):
         return False
-    return math.isfinite(score) and score >= 0
+    # Before a first dive, an unranked competitor can also have a zero total.
+    # Without a rank or pending flag, zero alone cannot identify a guest.
+    return math.isfinite(score) and score > 0
 
 
 def _ranking_entry(entry, event_type):
@@ -183,21 +189,45 @@ def _panel_and_awards(event_type, event, dive, action, participant_count, warn):
     return judges, awards
 
 
-def adapt_payload(payload, descriptions=None, warn=lambda message: None):
-    """Convert one feed snapshot to a dive update followed by optional rankings.
+_EVENT_TYPES = {"NORMAL": EventType.Individual, "SYNCRO": EventType.Synchro, "TEAM": EventType.Team}
 
-    Dive and awards actions can produce both updates; startlist and results actions
-    produce rankings only. Unsupported or invalid snapshots produce no updates.
-    """
+
+def adapt_event_details(payload, warn=lambda message: None) -> EventDetails | None:
+    """Extract titles even when a feed message has no displayable dive or list."""
+    event = payload.get("event")
+    meet = payload.get("competition")
+    meet = meet if isinstance(meet, str) and meet.strip() else ""
+    event = event if isinstance(event, dict) else {}
+    name = event.get("name")
+    name = name if isinstance(name, str) and name.strip() else ""
+    if not (meet or name):
+        return None
+    event_type = event.get("type")
+    return EventDetails(
+        slot="a", meet_title=meet, name=name,
+        event_type=_EVENT_TYPES.get(event_type) if isinstance(event_type, str) else None,
+        event_id=_text(event.get("pk")),
+        start_time=_event_time(event, "startTime", warn),
+        end_time=_event_time(event, "endTime", warn),
+    )
+
+
+def adapt_payload(payload, descriptions=None, warn=lambda message: None):
+    """Convert one feed snapshot to an optional dive and a targeted list update."""
     descriptions = descriptions or {}
     try:
         # Stage 1: validate the snapshot and build shared event details.
         if not isinstance(payload, dict):
             raise ValueError("snapshot must be an object")
         action = payload.get("action")
-        if action not in ("dive", "awards", "startlist", "results"):
+        if action not in ("event", "dive", "awards", "startlist", "results"):
             return []
         event = payload["event"]
+        if action == "event":
+            # Present Event can fill the dock without dive or results fields.
+            # Return metadata alone so it cannot overwrite either list.
+            details = adapt_event_details(payload, warn)
+            return [details] if details is not None else []
         event_type = event["type"]
         # Multiple dives per round have not been mapped to the overlay model.
         if int(event.get("divesPerRound", 1)) > 1:
@@ -218,7 +248,8 @@ def adapt_payload(payload, descriptions=None, warn=lambda message: None):
             round_count=_text(event.get("rounds")),
             diver_count=_text(len(results)) if results is not None else "",
             finished=finished,
-            event_type={"NORMAL": EventType.Individual, "SYNCRO": EventType.Synchro, "TEAM": EventType.Team}[event_type],
+            event_type=_EVENT_TYPES[event_type],
+            event_id=_text(event.get("pk")),
         )
         updates = []
         if action in ("dive", "awards"):
@@ -291,7 +322,14 @@ def adapt_payload(payload, descriptions=None, warn=lambda message: None):
             # Stage 5: append standings after the dive update, when present.
             # A snapshot may carry standings alongside the dive, including an empty list.
             entries = tuple(_ranking_entry(row, event_type) for row in results)
-            updates.append(RankingsUpdate(event=details, entries=entries))
+            target = ListTarget.StartList if action == "startlist" else ListTarget.Results
+            updates.append(RankingsUpdate(event=details, entries=entries, target=target))
+        if updates:
+            # Times are optional metadata: a bad timestamp should not discard
+            # an otherwise valid dive or list update.
+            times = dict(start_time=_event_time(event, "startTime", warn),
+                         end_time=_event_time(event, "endTime", warn))
+            return [replace(update, event=replace(update.event, **times)) for update in updates]
         return updates
     except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
         # Reject the entire snapshot so partial updates cannot reach the display.
