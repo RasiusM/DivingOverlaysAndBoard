@@ -1,10 +1,11 @@
 """Translate DiveRecorder protocol records into overlay updates."""
 
+from dataclasses import replace
 from typing import Sequence
 
 from datatypes import (
     DiveListRecord, DiveMessage, DivePhase, DiveUpdate, EventDetails,
-    RankingEntry, RankingsUpdate,
+    RankingEntry, RankingsUpdate, RankingStatus,
 )
 
 
@@ -29,6 +30,7 @@ def event_details(message: DiveMessage) -> EventDetails:
         round_number=message.round,
         round_count=message.rounds_in_event,
         diver_count=message.divers_in_event,
+        event_id=message.short_event_name,
     )
 
 
@@ -54,7 +56,7 @@ def adapt_dive(message: DiveMessage) -> DiveUpdate:
     # DiveRecorder distinguishes pre-dive information from accepted awards by
     # leaving J1 blank. Translate that convention once, not in each OBS layer.
     return DiveUpdate(
-        event=event_details(message),
+        event=replace(event_details(message), finished=False),
         phase=DivePhase.Awards if message.j1.strip() else DivePhase.Upcoming,
         synchro=synchro,
         start_number=message.start_no,
@@ -77,23 +79,24 @@ def adapt_dive(message: DiveMessage) -> DiveUpdate:
     )
 
 
-def adapt_rankings(records: Sequence[DiveListRecord], message: DiveMessage) -> RankingsUpdate:
-    """Translate signed guest ranks and detach the list from mutable parsing data."""
+def _ranking_entry(record: DiveListRecord) -> RankingEntry:
+    # First-round captures show 0 in the third field before a dive is accepted
+    # and 1 after acceptance, even for a failed dive with a 0.00 total.
+    unattempted = record.rank > 0 and record.unknown == "0"
+    return RankingEntry(
+        rank=0 if unattempted else abs(record.rank),
+        points=record.points,
+        diver=record.diver,
+        start_position=record.start_position,
+        club_code=record.club_code,
+        is_guest=record.rank <= 0,
+        status=RankingStatus.Unranked if unattempted else None,
+    )
 
-    # Negative ranks retain their placement but identify guests; zero follows
-    # the existing unranked/guest filtering policy. Other providers need not use
-    # signed ranks because the shared model carries guest status explicitly.
+
+def adapt_rankings(records: Sequence[DiveListRecord], message: DiveMessage) -> RankingsUpdate:
+    """Normalize DiveRecorder placements before either list is rendered."""
     return RankingsUpdate(
         event=event_details(message),
-        entries=tuple(
-            RankingEntry(
-                rank=abs(record.rank),
-                points=record.points,
-                diver=record.diver,
-                start_position=record.start_position,
-                club_code=record.club_code,
-                is_guest=record.rank <= 0,
-            )
-            for record in records
-        ),
+        entries=tuple(_ranking_entry(record) for record in records),
     )
