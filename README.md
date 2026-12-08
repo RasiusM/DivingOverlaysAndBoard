@@ -304,11 +304,10 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for how the scripts work and communicate.
 ## Future plans
 
 ### Short term
-- If there's no data for rankings list, do not show headers (now just header is displayed)
 - Multiple language support (where I have control - e.g. dive descripions come from DiveRecorder)
 
 ### Long term
-- v3.0 - decouple scene collection from the script - make the mapping configurable
+- v3.0 - decouple scene collection from the script - make the mapping configurable (not sure it's worth it)
 
 ## Update log
 
