@@ -139,6 +139,7 @@ computer's local timezone update the `EventStartCountdown` browser source.
 Meet and event titles are independent of the timer: title-bearing messages
 update the selected slot's Status and Countdown text sources even if no
 start time is available or the message has no dive or standings to render.
+Metadata-only updates also set both list titles without changing rows or pagination.
 The helper replaces all `date` query parameters with one ISO datetime, preserving
 other URL options and the fragment. An equivalent existing target is not reloaded.
 Missing starts are ignored; invalid supplied starts are logged without rejecting

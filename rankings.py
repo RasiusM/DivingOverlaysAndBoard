@@ -66,6 +66,11 @@ class PaginatedList:
         set_source_string(self.sources.HeaderMeet, self.titles[0])
         set_source_string(self.sources.HeaderEvent, self.titles[1])
 
+    def set_titles(self, titles: tuple[str, str]):
+        if titles != self.titles:
+            self.titles = titles
+            self._write_titles()
+
     def clear(self):
         self.stop()
         self.snapshot = None
@@ -93,15 +98,13 @@ class PaginatedList:
         else:
             entries.sort(key=lambda entry: entry.start_position)
         rows = tuple(self._make_row(entry) for entry in entries)
-        titles = (snapshot.event.meet_title, snapshot.event.name)
+        titles = self.titles if refresh else (snapshot.event.meet_title, snapshot.event.name)
         # Round and score metadata cannot reset a start list whose visible rows
         # have not changed. Compare rows after filtering and formatting.
         if not refresh and (rows, titles) == (self.rows, self.titles):
             return
         self.rows = rows
-        if titles != self.titles:
-            self.titles = titles
-            self._write_titles()
+        self.set_titles(titles)
         self.stop()
         self.start()
 
@@ -202,6 +205,12 @@ def dvov_rank_set_divers(update: RankingsUpdate):
         start_list.update(update)
     if update.target in (ListTarget.Results, ListTarget.Both):
         results_list.update(update)
+
+
+def dvov_rank_set_titles(event: EventDetails):
+    titles = (event.meet_title, event.name)
+    start_list.set_titles(titles)
+    results_list.set_titles(titles)
 
 
 def on_rankings_hotkey_start(pressed):

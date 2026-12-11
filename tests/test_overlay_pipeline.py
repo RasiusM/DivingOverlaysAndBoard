@@ -383,6 +383,37 @@ class ControllerTests(unittest.TestCase):
                     enabled,
                 )
 
+    def test_awards_cancel_pending_upcoming_dive_hide(self):
+        timers = {}
+
+        def add_timer(callback, delay):
+            timers[callback] = delay
+
+        def remove_timer(callback):
+            timers.pop(callback, None)
+
+        with patch.object(state_controls, "overlays_enabled", True), \
+             patch.object(overlay_data, "overlays_enabled", True), \
+             patch.object(state_controls.obs, "timer_add", side_effect=add_timer), \
+             patch.object(state_controls.obs, "timer_remove", side_effect=remove_timer), \
+             patch.object(state_controls, "set_source_visibility"), \
+             patch.object(state_controls, "set_source_string"), \
+             patch.object(state_controls, "set_color_source_alpha"), \
+             patch.object(overlay_data, "set_source_string"), \
+             patch.object(overlay_data, "set_source_file"), \
+             patch.object(overlay_data, "set_source_visibility") as visibility:
+            overlay_controller.apply_dive(adapt_dive(make_message()))
+            self.assertIn(state_controls.tv_banner_remove_callback, timers)
+            overlay_controller.apply_dive(adapt_dive(make_message(j1="5")))
+            visibility.assert_any_call(AwardsCommonGrp.GroupName, True)
+            self.assertNotIn(state_controls.tv_banner_remove_callback, timers)
+            overlay_controller.apply_dive(adapt_dive(make_message()))
+            self.assertIn(state_controls.tv_banner_remove_callback, timers)
+            overlay_controller.apply_dive(adapt_dive(make_message(event_ab="b", j1="5")))
+            self.assertIn(state_controls.tv_banner_remove_callback, timers)
+            overlay_controller.apply_dive(adapt_dive(make_message(j1="0")))
+            self.assertNotIn(state_controls.tv_banner_remove_callback, timers)
+
     def switch_event(self, is_a):
         with patch.object(state_controls, "dvov_act_set_event_ab") as set_ab, \
              patch.object(state_controls, "dvov_rank_set_event_ab"), \
@@ -429,14 +460,16 @@ class ControllerTests(unittest.TestCase):
             rank_update.assert_not_called()
 
     def test_explicit_phase_controls_rendering(self):
-        update = replace(adapt_dive(make_message(j1="5", rank="1")), phase=DivePhase.Upcoming)
-        with patch.object(overlay_data, "set_source_string") as text, \
-             patch.object(overlay_data, "set_source_file"), \
-             patch.object(overlay_data, "set_source_visibility") as visibility:
-            overlay_data.dvov_act_render_dive(update)
-            visibility.assert_any_call(DiveInfoGrp.GroupName, True)
-            visibility.assert_any_call(AwardsCommonGrp.GroupName, False)
-            text.assert_any_call(TVBannerGrp.Rank, "  2")
+        update = adapt_dive(make_message(j1="5", rank="1"))
+        for phase in (DivePhase.Upcoming, DivePhase.Awards):
+            with self.subTest(phase=phase), \
+                 patch.object(overlay_data, "set_source_string") as text, \
+                 patch.object(overlay_data, "set_source_file"), \
+                 patch.object(overlay_data, "set_source_visibility") as visibility:
+                overlay_data.dvov_act_render_dive(replace(update, phase=phase))
+                visibility.assert_any_call(DiveInfoGrp.GroupName, phase == DivePhase.Upcoming)
+                visibility.assert_any_call(AwardsCommonGrp.GroupName, phase == DivePhase.Awards)
+                text.assert_any_call(TVBannerGrp.Rank, "  1")
 
     def test_blank_description_displays_only_position(self):
         update = adapt_dive(make_message(pos_code="B", dive_description=""))
@@ -593,9 +626,20 @@ class TransportTests(unittest.TestCase):
             diving_overlays.process_udp_message("UPDATE|a|computer|1|127.0.0.1|Update.txt|^")
             fetch.assert_called_once_with("127.0.0.1", "Update.txt")
 
-    def test_present_event_updates_status_and_countdown_titles_without_updating_lists(self):
+    def test_present_event_updates_titles_without_updating_list_rows(self):
         from divecalc_adapter import adapt_payload
 
+        rankings.dvov_rank_set_event_ab(True)
+        self.addCleanup(rankings.dvov_rank_set_event_ab, True)
+        existing = adapt_rankings([
+            DiveListRecord(1, "42", "", "First", 1, "SSC"),
+            DiveListRecord(2, "40", "", "Second", 2, "LTU"),
+        ], make_message(meet_title="Old meet", long_event_name="Old event"))
+        with patch.object(rankings, "rankings_no_lines_per_page", 1):
+            rankings.dvov_rank_set_divers(existing)
+            rankings.start_list.advance()
+            rankings.results_list.advance()
+        start_rows, result_rows = rankings.start_list.rows, rankings.results_list.rows
         updates = adapt_payload({"action": "event", "competition": "Meet", "event": {"name": "Final"}})
         diving_overlays.mailbox.publish_many(updates, 0)
         with patch.object(diving_overlays, "scoring_source", "divecalc"), \
@@ -604,13 +648,58 @@ class TransportTests(unittest.TestCase):
              patch.object(state_controls, "event_headers", {}), \
              patch.object(state_controls, "is_source_available", return_value=True), \
              patch.object(state_controls, "set_source_string") as text, \
+             patch.object(rankings, "set_source_string") as list_text, \
              patch.object(diving_overlays, "apply_rankings") as rankings_update:
             diving_overlays.udp_timer_callback()
             text.assert_any_call(EventInfoGrp.MeetTitle, "Meet")
             text.assert_any_call(EventInfoGrp.EventTitle, "Final")
             text.assert_any_call(CountdownSrc.MeetTitle, "Meet")
             text.assert_any_call(CountdownSrc.EventTitle, "Final")
+            for source, value in ((StartListSrc.HeaderMeet, "Meet"), (StartListSrc.HeaderEvent, "Final"),
+                                  (RankingsSrc.HeaderMeet, "Meet"), (RankingsSrc.HeaderEvent, "Final")):
+                list_text.assert_any_call(source, value)
             rankings_update.assert_not_called()
+            self.assertEqual((rankings.start_list.rows, rankings.results_list.rows), (start_rows, result_rows))
+            self.assertEqual((rankings.start_list.page, rankings.results_list.page), (1, 1))
+
+    def test_present_event_titles_survive_settings_refresh_and_partial_updates(self):
+        from divecalc_adapter import adapt_payload
+
+        rankings.dvov_rank_set_event_ab(True)
+        self.addCleanup(rankings.dvov_rank_set_event_ab, True)
+        rankings.dvov_rank_set_divers(adapt_rankings([], make_message()))
+        with patch.object(diving_overlays, "scoring_source", "divecalc"), \
+             patch.object(state_controls, "event_ab_is_a", True), \
+             patch.object(state_controls, "event_names", {}), \
+             patch.object(state_controls, "event_headers", {}), \
+             patch.object(state_controls, "is_source_available", return_value=True), \
+             patch.object(rankings, "set_source_string") as text:
+            for payload in (
+                {"action": "event", "competition": "New meet", "event": {"name": "Final"}},
+                {"action": "event", "event": {"name": "Final"}},
+            ):
+                diving_overlays.mailbox.publish_many(adapt_payload(payload), 0)
+                diving_overlays.udp_timer_callback()
+            for display in (rankings.start_list, rankings.results_list):
+                self.assertEqual(display.titles, ("New meet", "Final"))
+                assert display.snapshot is not None
+                display.update(display.snapshot, refresh=True)
+                self.assertEqual(display.titles, ("New meet", "Final"))
+            text.assert_any_call(StartListSrc.HeaderMeet, "New meet")
+            text.assert_any_call(RankingsSrc.HeaderEvent, "Final")
+
+    def test_inactive_present_event_does_not_change_list_titles(self):
+        from divecalc_adapter import adapt_payload
+
+        with patch.object(diving_overlays, "scoring_source", "divecalc"), \
+             patch.object(state_controls, "event_ab_is_a", False), \
+             patch.object(state_controls, "event_names", {}), \
+             patch.object(state_controls, "event_headers", {}), \
+             patch.object(rankings, "set_source_string") as text:
+            updates = adapt_payload({"action": "event", "competition": "Meet", "event": {"name": "Final"}})
+            diving_overlays.mailbox.publish_many(updates, 0)
+            diving_overlays.udp_timer_callback()
+            text.assert_not_called()
 
     def fetch_rankings(self, generation=0):
         fields = list(vars(make_message()).values())[:73]

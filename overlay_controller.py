@@ -1,14 +1,21 @@
 """Apply provider-neutral updates on the OBS timer thread."""
 
-from datatypes import DiveUpdate, RankingsUpdate
+from datatypes import DiveUpdate, EventDetails, RankingsUpdate
 from overlay_data import dvov_act_render_dive, dvov_act_set_event_complete
-from rankings import dvov_rank_set_divers, dvov_rank_track_event
+from rankings import dvov_rank_set_divers, dvov_rank_set_titles, dvov_rank_track_event
 from state_controls import (
     completed_slots, event_names,
     dvov_state_is_selected_event, dvov_state_on_dive,
     dvov_state_set_event_complete, dvov_state_store_completion,
     dvov_state_store_dive, dvov_state_store_event,
 )
+
+
+def apply_event_details(event: EventDetails):
+    """Update metadata without replacing the dive or list contents."""
+    event = dvov_state_store_event(event)
+    if dvov_state_is_selected_event(event.slot):
+        dvov_rank_set_titles(event)
 
 
 def apply_dive(update: DiveUpdate):

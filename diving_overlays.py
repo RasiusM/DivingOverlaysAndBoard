@@ -18,7 +18,7 @@ from typing import Union
 # local imports
 from datatypes import DiveMessage, DiveListRecord, DiveUpdate, EventDetails, EventStartUpdate, RankingsUpdate
 from diverecorder_adapter import adapt_dive, adapt_rankings
-from overlay_controller import apply_dive, apply_rankings, complete_event
+from overlay_controller import apply_dive, apply_event_details, apply_rankings, complete_event
 from overlay_script_common import dvov_script_properties, dvov_script_defaults, dvov_script_update, dvov_script_load, dvov_script_unload
 from obs_utils import is_source_available, log_info_if_debug, update_event_countdown
 from enums import (EventABGrp, EventInfo, EventInfoGrp, IndividualAwards, JudgeAwardsBoardGrp,
@@ -339,9 +339,8 @@ def udp_timer_callback():
             elif isinstance(update, RankingsUpdate):
                 apply_rankings(update)
             elif isinstance(update, EventDetails):
-                # Metadata-only messages update titles without touching lists,
-                # the current dive, or the countdown timer.
-                state_controls.dvov_state_store_event(update)
+                # Metadata-only messages leave list rows and the current dive intact.
+                apply_event_details(update)
             elif isinstance(update, EventStartUpdate):
                 # Browser updates belong on the OBS thread, including Present Event.
                 update_event_countdown(update.start_time, debug_enabled=debug)

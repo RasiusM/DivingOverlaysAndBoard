@@ -154,7 +154,7 @@ It only changes for a start later today, using the OBS computer's local date and
 - Judge marks show the original awards. Dive points and totals include the  deductions or limits applied in DiveCalc. For synchro, penalty text identifies diver A, B, or both.
 - For an aborted or disqualified competitor, the banner shows `DNF` or `DQ` instead of a running total. Individual dive points and judge marks remain visible.
 
-Use **Present Event** to fill the Status dock before the first dive. Start and End show DiveCalc's times in the OBS computer's local time; missing times are left blank. DiveRecorder does not fill these time fields.
+Use **Present Event** to fill the Status dock and start list and rankings titles before the first dive. Start and End show DiveCalc's times in the OBS computer's local time; missing times are left blank. DiveRecorder does not fill these time fields.
 
 #### Limitations
 
@@ -234,6 +234,10 @@ When customizing overlays/scoreboard display:
 - if shipped template is OK for you and you just want to change some colors, add logos/graphics, you can use included *Visual Presets* utility for quick prototyping and switches between color schemes/graphics.
 It might also help you to transfer at least some of your customizations if the next script version also has scene collection changes.
 
+#### Club logo
+
+To add a club/team logo (or country flag) - add your logo PNG file to *Media/Flags* folder with a name [short team name].png. Name has to match your club/team abbreviation in scoring source software.
+
 ## Operation
 
 ### Scenes
@@ -304,6 +308,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for how the scripts work and communicate.
 ## Future plans
 
 ### Short term
+- "Needs X to Nth place" and "-XX" support
 - Multiple language support (where I have control - e.g. dive descripions come from DiveRecorder)
 
 ### Long term

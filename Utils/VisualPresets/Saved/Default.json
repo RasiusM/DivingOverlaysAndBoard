@@ -167,6 +167,48 @@
       }
     },
     {
+      "name": "Countdown_EventTitle",
+      "type": "text_gdiplus",
+      "scenes": [
+        "OverlayCountdown"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Bold",
+          "size": 60,
+          "flags": 1
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "center",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "Countdown_MeetTitle",
+      "type": "text_gdiplus",
+      "scenes": [
+        "OverlayCountdown"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Bold",
+          "size": 50,
+          "flags": 1
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "center",
+        "valign": "center"
+      }
+    },
+    {
       "name": "Dive_Board",
       "type": "text_gdiplus",
       "scenes": [
@@ -384,6 +426,16 @@
       }
     },
     {
+      "name": "Diving Art for projector",
+      "type": "image_source",
+      "scenes": [
+        "ProjectorScreen Composite"
+      ],
+      "properties": {
+        "file": "U:/_Personal/OBS/Packages/DivingOverlays/Media - Local/Art - Hobiverse/Hobiverse_Pagrindinis_baltas_logo.png"
+      }
+    },
+    {
       "name": "EventData",
       "type": "text_gdiplus",
       "scenes": [
@@ -483,8 +535,7 @@
       "name": "ExecutionScoresImage",
       "type": "image_source",
       "scenes": [
-        "Livestream Elements Design",
-        "OverlayEvent"
+        "Livestream Elements Design"
       ],
       "properties": {
         "file": ""
@@ -539,7 +590,7 @@
         "OverlayEvent"
       ],
       "properties": {
-        "file": "U:\\_Personal\\OBS\\Packages\\DivingOverlays\\Media\\Flags\\SSC.png"
+        "file": ""
       }
     },
     {
@@ -549,7 +600,7 @@
         "BoardEvent"
       ],
       "properties": {
-        "file": "U:\\_Personal\\OBS\\Packages\\DivingOverlays\\Media\\Flags\\SSC.png"
+        "file": ""
       }
     },
     {
@@ -1171,48 +1222,6 @@
       }
     },
     {
-      "name": "Next Event Countdown",
-      "type": "text_gdiplus",
-      "scenes": [
-        "OverlayCountdown"
-      ],
-      "properties": {
-        "font": {
-          "face": "DejaVu Sans Condensed",
-          "style": "Bold",
-          "size": 48,
-          "flags": 1
-        },
-        "color": 16777215,
-        "opacity": 100,
-        "bk_color": 0,
-        "bk_opacity": 0,
-        "align": "center",
-        "valign": "center"
-      }
-    },
-    {
-      "name": "Next Event Title",
-      "type": "text_gdiplus",
-      "scenes": [
-        "OverlayCountdown"
-      ],
-      "properties": {
-        "font": {
-          "face": "DejaVu Sans Condensed",
-          "style": "Bold",
-          "size": 48,
-          "flags": 1
-        },
-        "color": 16777215,
-        "opacity": 100,
-        "bk_color": 0,
-        "bk_opacity": 0,
-        "align": "left",
-        "valign": "top"
-      }
-    },
-    {
       "name": "Penalty",
       "type": "text_gdiplus",
       "scenes": [
@@ -1310,6 +1319,16 @@
       }
     },
     {
+      "name": "Replay Indicator",
+      "type": "image_source",
+      "scenes": [
+        "Highlights"
+      ],
+      "properties": {
+        "file": "U:/_Personal/OBS/Packages/DivingOverlays/Media/Art/replay2.png"
+      }
+    },
+    {
       "name": "ReplaySign",
       "type": "image_source",
       "scenes": [
@@ -1326,7 +1345,6 @@
       "type": "text_gdiplus",
       "scenes": [
         "BoardRankings",
-        "OverlayCountdown",
         "OverlayRankings"
       ],
       "properties": {
@@ -1340,7 +1358,7 @@
         "opacity": 100,
         "bk_color": 0,
         "bk_opacity": 0,
-        "align": "left",
+        "align": "center",
         "valign": "center"
       }
     },
@@ -1375,7 +1393,8 @@
       "name": "Rnk_LineShapeHolder",
       "type": "gradient_source",
       "scenes": [
-        "BoardRankings"
+        "BoardRankings",
+        "BoardStartList"
       ],
       "properties": {
         "rotation": 0.0,
@@ -1387,7 +1406,7 @@
       }
     },
     {
-      "name": "Rnk_ListType",
+      "name": "Rnk_ListTypeLabel",
       "type": "text_gdiplus",
       "scenes": [
         "BoardRankings",
@@ -1412,8 +1431,6 @@
       "name": "Rnk_MeetTitle",
       "type": "text_gdiplus",
       "scenes": [
-        "BoardRankings",
-        "OverlayCountdown",
         "OverlayRankings",
         "OverlaySchedule"
       ],
@@ -2362,6 +2379,746 @@
       }
     },
     {
+      "name": "StrtLst_EventTitle",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Bold",
+          "size": 60,
+          "flags": 1
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "center",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Gradient",
+      "type": "gradient_source",
+      "scenes": [
+        "OverlayStartList"
+      ],
+      "properties": {
+        "rotation": 270.0,
+        "from_color": "#2358D9",
+        "from_opacity": 79.0,
+        "midpoint_1": 66.0,
+        "to_color_1": "#2358D9",
+        "to_opacity_1": 100.0
+      }
+    },
+    {
+      "name": "StrtLst_ListTypeLabel",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Bold",
+          "size": 40,
+          "flags": 1
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_MeetTitle",
+      "type": "text_gdiplus",
+      "scenes": [
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Bold",
+          "size": 50,
+          "flags": 1
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "center",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 1",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 10",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 2",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 3",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 4",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 5",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 6",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 7",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 8",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Name 9",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 1",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 4278190080,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 10",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 2",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 3",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 4",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 5",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 6",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 7",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 8",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Position 9",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 52,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "right",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 1",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 4278190080,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 10",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 2",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 3",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 4",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 5",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 6",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 7",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 8",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
+      "name": "StrtLst_Team 9",
+      "type": "text_gdiplus",
+      "scenes": [
+        "BoardStartList",
+        "OverlayStartList"
+      ],
+      "properties": {
+        "font": {
+          "face": "DejaVu Sans Condensed",
+          "style": "Book",
+          "size": 48,
+          "flags": 0
+        },
+        "color": 4294967295,
+        "opacity": 100,
+        "bk_color": 0,
+        "bk_opacity": 0,
+        "align": "left",
+        "valign": "center"
+      }
+    },
+    {
       "name": "SynchroScoresBackground",
       "type": "color_source",
       "scenes": [
@@ -2377,8 +3134,7 @@
       "name": "SynchroScoresImage",
       "type": "image_source",
       "scenes": [
-        "Livestream Elements Design",
-        "OverlayEvent"
+        "Livestream Elements Design"
       ],
       "properties": {
         "file": ""
@@ -2525,6 +3281,264 @@
     }
   ],
   "item_transitions": [
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 18,
+          "name": "BoardJudges",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 300,
+        "transition": null
+      },
+      "hide": {
+        "duration": 300,
+        "transition": null
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 16,
+          "name": "BoardHighlights",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 300,
+        "transition": null
+      },
+      "hide": {
+        "duration": 300,
+        "transition": null
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 15,
+          "name": "BoardTraining",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 300,
+        "transition": null
+      },
+      "hide": {
+        "duration": 300,
+        "transition": null
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 17,
+          "name": "BoardCameraFeed",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 300,
+        "transition": null
+      },
+      "hide": {
+        "duration": 300,
+        "transition": null
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 11,
+          "name": "Diving Art for projector",
+          "type": "image_source"
+        }
+      ],
+      "show": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      },
+      "hide": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 14,
+          "name": "BoardRankings",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      },
+      "hide": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 12,
+          "name": "BoardEvent",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      },
+      "hide": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 13,
+          "name": "BoardStartList",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      },
+      "hide": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 10,
+          "name": "BoardSchedule",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      },
+      "hide": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 9,
+          "name": "BoardCountdown",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      },
+      "hide": {
+        "duration": 500,
+        "transition": {
+          "id": "fade_transition",
+          "name": "fade_transition",
+          "settings": {}
+        }
+      }
+    },
+    {
+      "scene": "ProjectorScreen Composite",
+      "path": [
+        {
+          "id": 4,
+          "name": "Instant Replay Scene",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 500,
+        "transition": {
+          "id": "slide_transition",
+          "name": "Instant Replay Scene Show Transition",
+          "settings": {
+            "direction": "left"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "Instant Replay Scene Hide Transition",
+          "settings": {
+            "direction": "right"
+          }
+        }
+      }
+    },
     {
       "scene": "OverlaySchedule",
       "path": [
@@ -2709,54 +3723,8 @@
           "type": "group"
         },
         {
-          "id": 1,
-          "name": "Next Event Countdown",
-          "type": "text_gdiplus"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayCountdown",
-      "path": [
-        {
-          "id": 4,
-          "name": "Next Event Group",
-          "type": "group"
-        },
-        {
-          "id": 3,
-          "name": "Next Event Title",
-          "type": "text_gdiplus"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayCountdown",
-      "path": [
-        {
-          "id": 4,
-          "name": "Next Event Group",
-          "type": "group"
-        },
-        {
-          "id": 8,
-          "name": "Rnk_EventTitle",
+          "id": 16,
+          "name": "Countdown_EventTitle",
           "type": "text_gdiplus"
         }
       ],
@@ -2848,8 +3816,8 @@
           "type": "group"
         },
         {
-          "id": 7,
-          "name": "Rnk_MeetTitle",
+          "id": 15,
+          "name": "Countdown_MeetTitle",
           "type": "text_gdiplus"
         }
       ],
@@ -3136,11 +4104,15 @@
         }
       ],
       "show": {
-        "duration": 1500,
+        "duration": 1000,
         "transition": {
-          "id": "fade_transition",
-          "name": "Grp_Dive_Info Show Transition",
-          "settings": {}
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
         }
       },
       "hide": {
@@ -3348,11 +4320,15 @@
         }
       ],
       "show": {
-        "duration": 1500,
+        "duration": 1000,
         "transition": {
-          "id": "fade_transition",
-          "name": "JudgeAwards Show Transition",
-          "settings": {}
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": true
+          }
         }
       },
       "hide": {
@@ -3720,8 +4696,16 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 1000,
+        "transition": {
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
+        }
       },
       "hide": {
         "duration": 300,
@@ -3772,8 +4756,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -3795,8 +4783,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -3818,8 +4810,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -3841,8 +4837,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -3864,8 +4864,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -3887,8 +4891,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -3910,8 +4918,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -3928,8 +4940,16 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 1000,
+        "transition": {
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
+        }
       },
       "hide": {
         "duration": 300,
@@ -3980,8 +5000,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4003,8 +5027,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4026,8 +5054,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4049,8 +5081,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4072,8 +5108,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4090,8 +5130,16 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 1000,
+        "transition": {
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
+        }
       },
       "hide": {
         "duration": 300,
@@ -4142,8 +5190,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4165,8 +5217,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4188,187 +5244,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
         }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
-        },
-        {
-          "id": 1,
-          "name": "TVBanner_ShapeHolder",
-          "type": "gradient_source"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
-        },
-        {
-          "id": 224,
-          "name": "SynchroScoresImage",
-          "type": "image_source"
-        }
-      ],
-      "show": {
-        "duration": 300,
-        "transition": null
-      },
-      "hide": {
-        "duration": 300,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
-        },
-        {
-          "id": 2,
-          "name": "SynchroScoresBackground",
-          "type": "color_source"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
-        },
-        {
-          "id": 223,
-          "name": "ExecutionScoresImage",
-          "type": "image_source"
-        }
-      ],
-      "show": {
-        "duration": 300,
-        "transition": null
-      },
-      "hide": {
-        "duration": 300,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
-        },
-        {
-          "id": 3,
-          "name": "ExecutionScoresBackground",
-          "type": "color_source"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
-        },
-        {
-          "id": 4,
-          "name": "Synchro_Label",
-          "type": "text_gdiplus"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "OverlayEvent",
-      "path": [
-        {
-          "id": 219,
-          "name": "SynchroLabels",
-          "type": "group"
-        },
-        {
-          "id": 5,
-          "name": "Execution_Label",
-          "type": "text_gdiplus"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
       },
       "hide": {
         "duration": 0,
@@ -4385,11 +5266,15 @@
         }
       ],
       "show": {
-        "duration": 1500,
+        "duration": 1000,
         "transition": {
-          "id": "fade_transition",
-          "name": "SynchroJLabels_11 Show Transition",
-          "settings": {}
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
         }
       },
       "hide": {
@@ -4533,8 +5418,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4556,8 +5445,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4579,8 +5472,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4602,8 +5499,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4625,8 +5526,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4648,8 +5553,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4671,8 +5580,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4694,8 +5607,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4717,8 +5634,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4740,8 +5661,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4763,8 +5688,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4781,11 +5710,15 @@
         }
       ],
       "show": {
-        "duration": 1500,
+        "duration": 1000,
         "transition": {
-          "id": "fade_transition",
-          "name": "SynchroJLabels_11 Show Transition",
-          "settings": {}
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
         }
       },
       "hide": {
@@ -4929,8 +5862,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4952,8 +5889,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4975,8 +5916,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -4998,8 +5943,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5021,8 +5970,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5044,8 +5997,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5067,8 +6024,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5090,8 +6051,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5113,8 +6078,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5131,11 +6100,15 @@
         }
       ],
       "show": {
-        "duration": 1500,
+        "duration": 1000,
         "transition": {
-          "id": "fade_transition",
-          "name": "SynchroJLabels_11 Show Transition",
-          "settings": {}
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
         }
       },
       "hide": {
@@ -5279,8 +6252,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5302,8 +6279,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5325,8 +6306,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5348,8 +6333,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5371,8 +6360,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5394,8 +6387,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5417,8 +6414,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5435,11 +6436,15 @@
         }
       ],
       "show": {
-        "duration": 1500,
+        "duration": 1000,
         "transition": {
-          "id": "fade_transition",
-          "name": "SynchroJLabels_11 Show Transition",
-          "settings": {}
+          "id": "wipe_transition",
+          "name": "SynchroAwards9 Show Transition",
+          "settings": {
+            "luma_image": "linear-h.png",
+            "luma_softness": 0.1,
+            "luma_invert": false
+          }
         }
       },
       "hide": {
@@ -5583,8 +6588,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5606,8 +6615,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5629,8 +6642,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5652,8 +6669,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5675,8 +6696,12 @@
         }
       ],
       "show": {
-        "duration": 0,
-        "transition": null
+        "duration": 2000,
+        "transition": {
+          "id": "fade_transition",
+          "name": "JOE1 Show Transition",
+          "settings": {}
+        }
       },
       "hide": {
         "duration": 0,
@@ -5688,7 +6713,7 @@
       "path": [
         {
           "id": 192,
-          "name": "Header",
+          "name": "Rankings Header",
           "type": "group"
         }
       ],
@@ -5706,7 +6731,7 @@
       "path": [
         {
           "id": 192,
-          "name": "Header",
+          "name": "Rankings Header",
           "type": "group"
         },
         {
@@ -5729,12 +6754,12 @@
       "path": [
         {
           "id": 192,
-          "name": "Header",
+          "name": "Rankings Header",
           "type": "group"
         },
         {
           "id": 216,
-          "name": "Rnk_ListType",
+          "name": "Rnk_ListTypeLabel",
           "type": "text_gdiplus"
         }
       ],
@@ -5752,7 +6777,7 @@
       "path": [
         {
           "id": 192,
-          "name": "Header",
+          "name": "Rankings Header",
           "type": "group"
         },
         {
@@ -5775,7 +6800,7 @@
       "path": [
         {
           "id": 192,
-          "name": "Header",
+          "name": "Rankings Header",
           "type": "group"
         },
         {
@@ -7658,6 +8683,1336 @@
       }
     },
     {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 1,
+          "name": "Start List Header",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 1,
+          "name": "Start List Header",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Livestream Lists Header Design",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 1,
+          "name": "Start List Header",
+          "type": "group"
+        },
+        {
+          "id": 76,
+          "name": "StrtLst_ListTypeLabel",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 1,
+          "name": "Start List Header",
+          "type": "group"
+        },
+        {
+          "id": 80,
+          "name": "StrtLst_MeetTitle",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 1,
+          "name": "Start List Header",
+          "type": "group"
+        },
+        {
+          "id": 81,
+          "name": "StrtLst_EventTitle",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "StartListLine 10",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "StartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 32,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "StartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 71,
+          "name": "StrtLst_Name 10",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "StartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 72,
+          "name": "StrtLst_Team 10",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "StartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 73,
+          "name": "StrtLst_Position 10",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "StartListLine 9",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "StartListLine 9",
+          "type": "group"
+        },
+        {
+          "id": 30,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "StartListLine 9",
+          "type": "group"
+        },
+        {
+          "id": 67,
+          "name": "StrtLst_Name 9",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "StartListLine 9",
+          "type": "group"
+        },
+        {
+          "id": 68,
+          "name": "StrtLst_Team 9",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "StartListLine 9",
+          "type": "group"
+        },
+        {
+          "id": 69,
+          "name": "StrtLst_Position 9",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "StartListLine 8",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "StartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 28,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "StartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 63,
+          "name": "StrtLst_Name 8",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "StartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 64,
+          "name": "StrtLst_Team 8",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "StartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 65,
+          "name": "StrtLst_Position 8",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "StartListLine 7",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "StartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 26,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "StartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 59,
+          "name": "StrtLst_Name 7",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "StartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 60,
+          "name": "StrtLst_Team 7",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "StartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 61,
+          "name": "StrtLst_Position 7",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "StartListLine 6",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "StartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 24,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "StartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 55,
+          "name": "StrtLst_Name 6",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "StartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 56,
+          "name": "StrtLst_Team 6",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "StartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 57,
+          "name": "StrtLst_Position 6",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "StartListLine 5",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "StartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 22,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "StartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 51,
+          "name": "StrtLst_Name 5",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "StartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 52,
+          "name": "StrtLst_Team 5",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "StartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 53,
+          "name": "StrtLst_Position 5",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "StartListLine 4",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "StartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 74,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "StartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 47,
+          "name": "StrtLst_Name 4",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "StartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 48,
+          "name": "StrtLst_Team 4",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "StartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 49,
+          "name": "StrtLst_Position 4",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "StartListLine 3",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "StartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 20,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "StartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 43,
+          "name": "StrtLst_Name 3",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "StartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 44,
+          "name": "StrtLst_Team 3",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "StartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 45,
+          "name": "StrtLst_Position 3",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "StartListLine 2",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "StartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 18,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "StartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 39,
+          "name": "StrtLst_Name 2",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "StartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 40,
+          "name": "StrtLst_Team 2",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "StartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 41,
+          "name": "StrtLst_Position 2",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "StartListLine 1",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 1000,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Show Transition",
+          "settings": {
+            "direction": "up"
+          }
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "slide_transition",
+          "name": "ListLine 1 Hide Transition",
+          "settings": {
+            "direction": "down"
+          }
+        }
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "StartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 12,
+          "name": "StrtLst_Gradient",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "StartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 15,
+          "name": "StrtLst_Name 1",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "StartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 16,
+          "name": "StrtLst_Team 1",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "OverlayStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "StartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 17,
+          "name": "StrtLst_Position 1",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
       "scene": "BoardEvent",
       "path": [
         {
@@ -8685,24 +11040,6 @@
           "id": 54,
           "name": "Execution_Label_Board",
           "type": "text_gdiplus"
-        }
-      ],
-      "show": {
-        "duration": 0,
-        "transition": null
-      },
-      "hide": {
-        "duration": 0,
-        "transition": null
-      }
-    },
-    {
-      "scene": "BoardRankings",
-      "path": [
-        {
-          "id": 50,
-          "name": "Board Lists Design",
-          "type": "scene"
         }
       ],
       "show": {
@@ -10048,8 +12385,54 @@
       "scene": "BoardRankings",
       "path": [
         {
-          "id": 23,
-          "name": "Rnk_MeetTitle",
+          "id": 62,
+          "name": "Board Rankings Header",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardRankings",
+      "path": [
+        {
+          "id": 62,
+          "name": "Board Rankings Header",
+          "type": "group"
+        },
+        {
+          "id": 50,
+          "name": "Board Lists Design",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardRankings",
+      "path": [
+        {
+          "id": 62,
+          "name": "Board Rankings Header",
+          "type": "group"
+        },
+        {
+          "id": 26,
+          "name": "Rnk_ListTypeLabel",
           "type": "text_gdiplus"
         }
       ],
@@ -10065,6 +12448,11 @@
     {
       "scene": "BoardRankings",
       "path": [
+        {
+          "id": 62,
+          "name": "Board Rankings Header",
+          "type": "group"
+        },
         {
           "id": 24,
           "name": "Rnk_EventTitle",
@@ -10081,11 +12469,1180 @@
       }
     },
     {
-      "scene": "BoardRankings",
+      "scene": "BoardStartList",
       "path": [
         {
+          "id": 2,
+          "name": "BoardStartListLine 10",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "BoardStartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "BoardStartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 21,
+          "name": "StrtLst_Name 10",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "BoardStartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 22,
+          "name": "StrtLst_Team 10",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 2,
+          "name": "BoardStartListLine 10",
+          "type": "group"
+        },
+        {
+          "id": 23,
+          "name": "StrtLst_Position 10",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "BoardStartListLine 9",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "BoardStartListLine 9",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "BoardStartListLine 9",
+          "type": "group"
+        },
+        {
+          "id": 24,
+          "name": "StrtLst_Name 9",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "BoardStartListLine 9",
+          "type": "group"
+        },
+        {
+          "id": 25,
+          "name": "StrtLst_Team 9",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 3,
+          "name": "BoardStartListLine 9",
+          "type": "group"
+        },
+        {
           "id": 26,
-          "name": "Rnk_ListType",
+          "name": "StrtLst_Position 9",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "BoardStartListLine 8",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "BoardStartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "BoardStartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 27,
+          "name": "StrtLst_Name 8",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "BoardStartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 28,
+          "name": "StrtLst_Team 8",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 4,
+          "name": "BoardStartListLine 8",
+          "type": "group"
+        },
+        {
+          "id": 29,
+          "name": "StrtLst_Position 8",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "BoardStartListLine 7",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "BoardStartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "BoardStartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 30,
+          "name": "StrtLst_Name 7",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "BoardStartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 31,
+          "name": "StrtLst_Team 7",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 5,
+          "name": "BoardStartListLine 7",
+          "type": "group"
+        },
+        {
+          "id": 32,
+          "name": "StrtLst_Position 7",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "BoardStartListLine 6",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "BoardStartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "BoardStartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 33,
+          "name": "StrtLst_Name 6",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "BoardStartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 34,
+          "name": "StrtLst_Team 6",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 6,
+          "name": "BoardStartListLine 6",
+          "type": "group"
+        },
+        {
+          "id": 35,
+          "name": "StrtLst_Position 6",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "BoardStartListLine 5",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "BoardStartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "BoardStartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 36,
+          "name": "StrtLst_Name 5",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "BoardStartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 37,
+          "name": "StrtLst_Team 5",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 7,
+          "name": "BoardStartListLine 5",
+          "type": "group"
+        },
+        {
+          "id": 38,
+          "name": "StrtLst_Position 5",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "BoardStartListLine 4",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "BoardStartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "BoardStartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 39,
+          "name": "StrtLst_Name 4",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "BoardStartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 40,
+          "name": "StrtLst_Team 4",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 8,
+          "name": "BoardStartListLine 4",
+          "type": "group"
+        },
+        {
+          "id": 41,
+          "name": "StrtLst_Position 4",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "BoardStartListLine 3",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "BoardStartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "BoardStartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 42,
+          "name": "StrtLst_Name 3",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "BoardStartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 43,
+          "name": "StrtLst_Team 3",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 9,
+          "name": "BoardStartListLine 3",
+          "type": "group"
+        },
+        {
+          "id": 44,
+          "name": "StrtLst_Position 3",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "BoardStartListLine 2",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "BoardStartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "BoardStartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 45,
+          "name": "StrtLst_Name 2",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "BoardStartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 46,
+          "name": "StrtLst_Team 2",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 10,
+          "name": "BoardStartListLine 2",
+          "type": "group"
+        },
+        {
+          "id": 47,
+          "name": "StrtLst_Position 2",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "BoardStartListLine 1",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "BoardStartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Rnk_LineShapeHolder",
+          "type": "gradient_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "BoardStartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 18,
+          "name": "StrtLst_Name 1",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "BoardStartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 19,
+          "name": "StrtLst_Team 1",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 11,
+          "name": "BoardStartListLine 1",
+          "type": "group"
+        },
+        {
+          "id": 20,
+          "name": "StrtLst_Position 1",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 48,
+          "name": "Board Start List Header",
+          "type": "group"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 48,
+          "name": "Board Start List Header",
+          "type": "group"
+        },
+        {
+          "id": 1,
+          "name": "Board Lists Design",
+          "type": "scene"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 48,
+          "name": "Board Start List Header",
+          "type": "group"
+        },
+        {
+          "id": 15,
+          "name": "StrtLst_ListTypeLabel",
+          "type": "text_gdiplus"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
+      }
+    },
+    {
+      "scene": "BoardStartList",
+      "path": [
+        {
+          "id": 48,
+          "name": "Board Start List Header",
+          "type": "group"
+        },
+        {
+          "id": 17,
+          "name": "StrtLst_EventTitle",
           "type": "text_gdiplus"
         }
       ],
@@ -10907,6 +14464,50 @@
           "name": "ReplaySign Hide Transition",
           "settings": {}
         }
+      }
+    },
+    {
+      "scene": "Highlights",
+      "path": [
+        {
+          "id": 1,
+          "name": "Play Repeats",
+          "type": "vlc_source"
+        }
+      ],
+      "show": {
+        "duration": 300,
+        "transition": {
+          "id": "fade_transition",
+          "name": "Play Repeats Show Transition",
+          "settings": {}
+        }
+      },
+      "hide": {
+        "duration": 300,
+        "transition": {
+          "id": "fade_transition",
+          "name": "Play Repeats Hide Transition",
+          "settings": {}
+        }
+      }
+    },
+    {
+      "scene": "Highlights",
+      "path": [
+        {
+          "id": 3,
+          "name": "Replay Indicator",
+          "type": "image_source"
+        }
+      ],
+      "show": {
+        "duration": 0,
+        "transition": null
+      },
+      "hide": {
+        "duration": 0,
+        "transition": null
       }
     }
   ]

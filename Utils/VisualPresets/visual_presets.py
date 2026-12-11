@@ -10,6 +10,7 @@ import obspython as obs
 
 
 SCENE_NAMES = (
+    "ProjectorScreen Composite",
     "OverlaySchedule",
     "OverlayCountdown",
     "OverlayEvent",

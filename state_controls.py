@@ -97,6 +97,7 @@ def dvov_state_store_event(event: EventDetails, judge_count: int | None = None):
     event_headers[event.slot] = (event, judge_count)
     if dvov_state_is_selected_event(event.slot):
         render_status_header(event.slot)
+    return event
 
 
 def render_status_header(slot: str):
@@ -134,10 +135,9 @@ def dvov_state_on_dive(update: DiveUpdate):
 
     current_dive = update
 
+    # A previous upcoming-dive timer must not hide a newer awards display.
+    obs.timer_remove(tv_banner_remove_callback)
     if update.phase == DivePhase.Upcoming:
-        # A named callback can be cancelled on event switch or unload. Replacing
-        # the previous deadline avoids multiple hide callbacks for one banner.
-        obs.timer_remove(tv_banner_remove_callback)
         obs.timer_add(tv_banner_remove_callback, display_duration)
 
     synchro = update.synchro
