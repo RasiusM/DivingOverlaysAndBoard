@@ -164,7 +164,7 @@ def _dive_people(event_type, diver, dive):
     return banner, first_name, second_name, team1, team2, len(participants)
 
 
-def _panel_and_awards(event_type, event, dive, action, participant_count, warn):
+def _panel_and_awards(event_type, event, dive, action, participant_count, warn, adjusted_awards):
     """Select the dive's panel and validate its awards, or reject its layout."""
     judges = []
     # Events can have multiple panels; use the one assigned to this dive.
@@ -186,6 +186,21 @@ def _panel_and_awards(event_type, event, dive, action, participant_count, warn):
         if event_type == "TEAM" and len(awards) not in (3, 5, 7):
             warn("Unsupported DiveCalc team judge layout")
             return None
+        if adjusted_awards:
+            effective = dive.get("effectiveAwards")
+            try:
+                if not isinstance(effective, list) or not awards or len(effective) != len(awards):
+                    raise ValueError("invalid effective awards count")
+                for value in effective:
+                    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                        raise ValueError("invalid effective award")
+                    score = float(value)
+                    if not math.isfinite(score) or not 0 <= score <= 10:
+                        raise ValueError("invalid effective award")
+            except (TypeError, ValueError, OverflowError):
+                warn("Invalid or missing DiveCalc effectiveAwards; awards update skipped")
+                return None
+            awards = effective
     return judges, awards
 
 
@@ -212,7 +227,7 @@ def adapt_event_details(payload, warn=lambda message: None) -> EventDetails | No
     )
 
 
-def adapt_payload(payload, descriptions=None, warn=lambda message: None):
+def adapt_payload(payload, descriptions=None, warn=lambda message: None, adjusted_awards=True):
     """Convert one feed snapshot to an optional dive and a targeted list update."""
     descriptions = descriptions or {}
     try:
@@ -261,7 +276,7 @@ def adapt_payload(payload, descriptions=None, warn=lambda message: None):
                 raise ValueError("invalid dive code")
             synchro = event_type == "SYNCRO"
             banner, first_name, second_name, team1, team2, participant_count = _dive_people(event_type, diver, dive)
-            panel_and_awards = _panel_and_awards(event_type, event, dive, action, participant_count, warn)
+            panel_and_awards = _panel_and_awards(event_type, event, dive, action, participant_count, warn, adjusted_awards)
             if panel_and_awards is None:
                 return []
             judges, awards = panel_and_awards

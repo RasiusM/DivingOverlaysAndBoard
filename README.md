@@ -6,7 +6,7 @@ Supported diving software: [DiveRecorder 7.0.7.6](https://diverecorder.co.uk) an
 
 ## Updates
 
-### Version 2.0.0 (beta.1): What's new?
+### Version 2.0.0: What's new?
 
 - [DiveCalc](http://divecalc.net) integration
 - Switched to variable-width fonts
@@ -151,7 +151,9 @@ It only changes for a start later today, using the OBS computer's local date and
 - Competitors marked Aborted or Disqualified appear last, with `DNF` or `DQ` instead of a score and no placing.
 - Competitors marked **Outside competition** are treated as guests. Use  **Show Guest divers** to include or hide them.
 - Start lists use the competitors' start order.
-- Judge marks show the original awards. Dive points and totals include the  deductions or limits applied in DiveCalc. For synchro, penalty text identifies diver A, B, or both.
+- Judge marks show DiveCalc's adjusted awards by default. Disable **DiveCalc: Show adjusted judge marks** in script settings to show the original awards instead. Changes apply to the next awards display, not the current one. Existing saved settings are unchanged.
+- Dive points and totals include deductions or limits applied in DiveCalc regardless of this setting.
+- For synchro, penalty text identifies diver A, B, or both.
 - For an aborted or disqualified competitor, the banner shows `DNF` or `DQ` instead of a running total. Individual dive points and judge marks remain visible.
 
 Use **Present Event** to fill the Status dock and start list and rankings titles before the first dive. Start and End show DiveCalc's times in the OBS computer's local time; missing times are left blank. DiveRecorder does not fill these time fields.

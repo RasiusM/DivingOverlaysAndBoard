@@ -3,6 +3,7 @@
 import json
 import socket
 import threading
+from _thread import LockType
 from time import monotonic
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -20,6 +21,8 @@ class BodyError(Exception):
 
 
 class ReceiverServer(ThreadingHTTPServer):
+    adjusted_awards: bool
+    publish_lock: LockType
     daemon_threads = True
     allow_reuse_address = False
 
@@ -105,6 +108,8 @@ class Handler(BaseHTTPRequestHandler):
         return None
 
     def do_POST(self):
+        if not isinstance(self.server, ReceiverServer):
+            raise TypeError("Unexpected DiveCalc server")
         status = self._check()
         if status:
             self._reply(status)
@@ -139,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
                         self.server.warned_team_events.clear()
                     self.server.warned_team_events.add(warning_key)
                 self.server.warn(message)
-            updates = adapt_payload(payload, self.server.descriptions, warn)
+            updates = adapt_payload(payload, self.server.descriptions, warn, self.server.adjusted_awards)
             if not updates:
                 details = adapt_event_details(payload, warn)
                 if details is not None:
@@ -184,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class DiveCalcReceiver:
-    def __init__(self, mailbox, token, port=8765, path="/divecalc", allowed_ip="", descriptions=None, warn=lambda message: None, log=lambda message: None, debug=False):
+    def __init__(self, mailbox, token, port=8765, path="/divecalc", allowed_ip="", descriptions=None, warn=lambda message: None, log=lambda message: None, debug=False, adjusted_awards=True):
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("DiveCalc path must start with / and contain no query or fragment")
         self.server = ReceiverServer(("0.0.0.0", port), Handler)
@@ -196,6 +201,7 @@ class DiveCalcReceiver:
         self.server.warn = warn
         self.server.log = log
         self.server.debug = debug
+        self.server.adjusted_awards = adjusted_awards
         self.server.publish_lock = threading.Lock()
         self.server.replay_path = None
         self.server.replay_cooldown = 0
@@ -210,6 +216,10 @@ class DiveCalcReceiver:
     @property
     def port(self):
         return self.server.server_address[1]
+
+    def configure_adjusted_awards(self, enabled: bool):
+        with self.server.publish_lock:
+            self.server.adjusted_awards = enabled
 
     def configure_replay(self, path: str | None, cooldown: int = 0):
         if path is not None:

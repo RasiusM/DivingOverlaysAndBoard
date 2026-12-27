@@ -181,8 +181,11 @@ infer Guest from missing rank alone.
 
 ### Awards And Deferred Presentation
 
-The adapter displays `actualAwards`, not `effectiveAwards`, and never rescores
-deductions/caps. Synchro awards are ordered into execution slots followed by
+The adapter displays `effectiveAwards` by default, or DiveCalc's `actualAwards`
+when the adjusted-marks setting is disabled; it never rescores deductions/caps.
+The setting affects subsequent awards messages only. Missing, mismatched, or
+invalid effective awards cause the snapshot to be skipped with a warning.
+Synchro awards are ordered into execution slots followed by
 synchronization slots using the selected panel's judge types/positions. Captured
 nine-judge panels (two A, two B, five SYNCRO) map without warnings; the on-screen
 layout and eleven-judge panels still need manual verification.
@@ -193,14 +196,14 @@ the affected diver(s), but the deduction/cap fields alone do not prove the reaso
 
 For DNS/DNF/DQ active entries, both upcoming and awards snapshots put the status
 in the running-total field and clear the awards rank. Numeric dive points and
-original awards remain available. A captured final dive after DNF retained DNF
-standings despite supplying numeric dive points/total. Next Diver can wrap to the
-first dive after completion; completion still follows `event.finished`, not the
-action, status, or dive position.
+judge awards remain available according to the selected setting. A captured
+final dive after DNF retained DNF standings despite supplying numeric dive
+points/total. Next Diver can wrap to the first dive after completion; completion
+still follows `event.finished`, not the action, status, or dive position.
 
 `event` and `judges` actions intentionally produce no updates. Debug receiver
 logging explicitly identifies them as ignored presentations; dedicated event/judge
-presentation is deferred. `needAwards`, `effectiveAwards`, and per-participant
+presentation is deferred. `needAwards` and per-participant
 `dives`/`heights` are not displayed; `pending` is used only for guest classification.
 
 For captured `TEAM` events with one dive per round, the adapter uses the active

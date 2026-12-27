@@ -40,6 +40,7 @@ receiver = None
 transport_config = None
 script_loaded = False
 replay_enabled = False
+divecalc_adjusted_awards = True
 replay_trigger_signal = ""
 REPLAY_CONDITION_NAME = "DiveCalc Request Awards received"
 DEFAULT_REPLAY_PATH = "/divecalc-replay"
@@ -393,7 +394,7 @@ def script_description():
 def set_scoring_source_visibility(props, source, enable_replay):
     """Show the selected source's settings without changing their saved values."""
     obs.obs_property_set_visible(obs.obs_properties_get(props, "udp_polling_enabled"), source == "diverecorder")
-    for name in ("divecalc_port", "divecalc_path", "divecalc_allowed_ip", "divecalc_replay_enabled"):
+    for name in ("divecalc_port", "divecalc_path", "divecalc_allowed_ip", "divecalc_adjusted_awards", "divecalc_replay_enabled"):
         obs.obs_property_set_visible(obs.obs_properties_get(props, name), source == "divecalc")
     for name in ("divecalc_replay_path", "divecalc_replay_cooldown"):
         obs.obs_property_set_visible(obs.obs_properties_get(props, name), source == "divecalc" and enable_replay)
@@ -422,6 +423,7 @@ def script_properties():
     obs.obs_properties_add_int(props, "divecalc_port", "DiveCalc HTTP port", 1024, 65535, 1)
     obs.obs_properties_add_text(props, "divecalc_path", "DiveCalc HTTP path", obs.OBS_TEXT_DEFAULT)
     obs.obs_properties_add_text(props, "divecalc_allowed_ip", "Allowed DiveCalc IPv4 address (optional)", obs.OBS_TEXT_DEFAULT)
+    obs.obs_properties_add_bool(props, "divecalc_adjusted_awards", "DiveCalc: Show adjusted judge marks")
     replay = obs.obs_properties_add_bool(props, "divecalc_replay_enabled", "Enable replay control from DiveCalc")
     obs.obs_properties_add_text(props, "divecalc_replay_path", "DiveCalc replay HTTP path", obs.OBS_TEXT_DEFAULT)
     obs.obs_properties_add_int(props, "divecalc_replay_cooldown", "Replay request cooldown (seconds)", 1, 60, 1)
@@ -441,6 +443,7 @@ def script_defaults(settings):
     obs.obs_data_set_default_int(settings, "divecalc_port", 8765)
     obs.obs_data_set_default_string(settings, "divecalc_path", "/divecalc")
     obs.obs_data_set_default_string(settings, "divecalc_allowed_ip", "")
+    obs.obs_data_set_default_bool(settings, "divecalc_adjusted_awards", True)
     obs.obs_data_set_default_bool(settings, "divecalc_replay_enabled", False)
     obs.obs_data_set_default_string(settings, "divecalc_replay_path", DEFAULT_REPLAY_PATH)
     obs.obs_data_set_default_int(settings, "divecalc_replay_cooldown", DEFAULT_REPLAY_COOLDOWN)
@@ -449,7 +452,7 @@ def script_defaults(settings):
 
 def script_update(settings):
     global udp_polling_enabled, debug, descriptions, selected_scoring_source
-    global replay_enabled
+    global replay_enabled, divecalc_adjusted_awards
     log_info_if_debug(debug, "------------------------------ script_update() called")
 
     dvov_script_update(settings)
@@ -460,6 +463,7 @@ def script_update(settings):
     source = obs.obs_data_get_string(settings, "scoring_source") or "diverecorder"
     selected_scoring_source = source
     replay_enabled = obs.obs_data_get_bool(settings, "divecalc_replay_enabled")
+    divecalc_adjusted_awards = obs.obs_data_get_bool(settings, "divecalc_adjusted_awards")
     path = obs.obs_data_get_string(settings, "divecalc_path") or "/divecalc"
     port = obs.obs_data_get_int(settings, "divecalc_port")
     allowed_ip = obs.obs_data_get_string(settings, "divecalc_allowed_ip").strip()
@@ -483,6 +487,7 @@ def script_update(settings):
             receiver.server.descriptions = descriptions
             receiver.server.debug = debug
         if receiver:
+            receiver.configure_adjusted_awards(divecalc_adjusted_awards)
             if replay_enabled:
                 try:
                     receiver.configure_replay(
@@ -598,7 +603,8 @@ def _restart_transport(config):
                 ipaddress.IPv4Address(allowed_ip)
             receiver = DiveCalcReceiver(mailbox, transport_generation, port, path, allowed_ip, descriptions,
                                         warn=lambda message: obs.script_log(obs.LOG_WARNING, message),
-                                        log=lambda message: obs.script_log(obs.LOG_INFO, message), debug=debug)
+                                        log=lambda message: obs.script_log(obs.LOG_INFO, message), debug=debug,
+                                        adjusted_awards=divecalc_adjusted_awards)
             obs.script_log(obs.LOG_INFO, f"DiveCalc HTTP receiver listening on port {port}")
         except (OSError, ValueError) as error:
             obs.script_log(obs.LOG_ERROR, f"Could not start DiveCalc receiver on port {port}: {error}")

@@ -1,7 +1,10 @@
-__pycache__/*
+__pycache__/
 Replay/*.mp4
 Scenes/*.bak
 Media - LTU Aquatics V2/*
 Media - LTU Aquatics V3/*
 Media - default, neutral/*
 Media - SSC/*
+Media - default, neutral, bck pictures/*
+Media - LTU Aquatics Naudotas streamui/*
+Media - SSC. Paules spalvos/*

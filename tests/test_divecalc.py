@@ -22,6 +22,7 @@ def snapshot(action="awards"):
                   "participants": [{"name": "\u0104sta", "team": "SSC"}],
                   "dive": {"position": 1, "dive": "101A", "height": "1", "dd": "1.4", "panel": "A",
                            "actualAwards": ["5.0", "5.5", "4.5", "4.0", "6.0"],
+                           "effectiveAwards": ["5.0", "5.5", "4.5", "4.0", "6.0"],
                            "penalty": "0", "maxAward": "10", "result": "21.00", "total": "21.00"}},
     }
 
@@ -59,6 +60,85 @@ class DiveCalcAdapterTests(unittest.TestCase):
         self.assertEqual(dive.awards[:5], ("5.0", "5.5", "4.5", "4.0", "6.0"))
         self.assertEqual((dive.points, dive.total, dive.judge_count), ("21.00", "21.00", 5))
         self.assertEqual((ranking.entries[0].diver, ranking.entries[0].is_guest), ("\u0104sta", False))
+
+    def test_adjusted_awards_are_default_and_keep_feed_points(self):
+        cases = (
+            ("2", "10", ["3.0", "3.5", "2.5", "2.0", "4.0"]),
+            ("0", "4", ["4.0"] * 5),
+            ("0", "0", ["0.0"] * 5),
+            ("0", "10", ["5.0", "5.5", "4.5", "4.0", "6.0"]),
+        )
+        for penalty, maximum, effective in cases:
+            for event_type in ("NORMAL", "TEAM"):
+                with self.subTest(penalty=penalty, maximum=maximum, event_type=event_type):
+                    payload = snapshot()
+                    payload["event"]["type"] = event_type
+                    dive = payload["diver"]["dive"]
+                    if event_type == "TEAM":
+                        dive["participants"] = [{"name": "First"}, {"name": "Second"}]
+                    dive.update(penalty=penalty, maxAward=maximum, effectiveAwards=effective,
+                                result="12.34", total="45.67")
+                    original, original_ranking = adapt_payload(payload, adjusted_awards=False)
+                    adjusted, adjusted_ranking = adapt_payload(payload)
+                    self.assertEqual(original.awards[:5], tuple(dive["actualAwards"]))
+                    self.assertEqual(adjusted.awards[:5], tuple(effective))
+                    self.assertEqual((adjusted.points, adjusted.total, adjusted.rank, adjusted.penalty_text),
+                                     (original.points, original.total, original.rank, original.penalty_text))
+                    self.assertEqual(adjusted_ranking, original_ranking)
+
+    def test_adjusted_synchro_awards_follow_judge_panel_order(self):
+        payload = snapshot()
+        payload["event"]["type"] = "SYNCRO"
+        payload["diver"]["participants"].append({"name": "Second", "team": "BBB"})
+        judges = [
+            {"type": "SYNCRO", "position": 1}, {"type": "B", "position": 1},
+            {"type": "A", "position": 1}, {"type": "SYNCRO", "position": 0},
+            {"type": "B", "position": 0}, {"type": "A", "position": 0},
+            {"type": "SYNCRO", "position": 2},
+        ]
+        payload["event"]["judges"]["panels"][0]["judges"] = judges
+        payload["diver"]["dive"].update(
+            actualAwards=["7.0"] * 7,
+            effectiveAwards=["6.0", "4.0", "3.0", "5.0", "2.0", "1.0", "7.0"],
+            penaltyA="2", maxAwardB="4.5",
+        )
+        update = adapt_payload(payload, adjusted_awards=True)[0]
+        self.assertEqual(update.awards, ("1.0", "3.0", "2.0", "4.0", "", "",
+                                         "5.0", "6.0", "7.0", "", ""))
+        self.assertEqual(update.judge_count, 7)
+        self.assertEqual(update.penalty_text, "A: Restarted (-2 points); B: Arm position (Max 4\u00bd points)")
+
+    def test_invalid_effective_awards_skip_update_with_warning(self):
+        invalid_values = (None, [], ["1.0"], ["1.0"] * 4 + [None],
+                          ["1.0"] * 4 + [True], ["1.0"] * 4 + ["nan"],
+                          ["1.0"] * 4 + ["-1"], ["1.0"] * 4 + ["11"])
+        for effective in invalid_values:
+            with self.subTest(effective=effective):
+                payload = snapshot()
+                payload["diver"]["dive"]["effectiveAwards"] = effective
+                warnings = []
+                self.assertEqual(adapt_payload(payload, warn=warnings.append, adjusted_awards=True), [])
+                self.assertEqual(warnings, ["Invalid or missing DiveCalc effectiveAwards; awards update skipped"])
+                self.assertEqual(adapt_payload(payload, adjusted_awards=False)[0].awards[:5],
+                                 tuple(payload["diver"]["dive"]["actualAwards"]))
+        payload["action"] = "dive"
+        self.assertEqual(adapt_payload(payload, adjusted_awards=True)[0].phase, DivePhase.Upcoming)
+
+    def test_adjusted_synchro_nine_and_eleven_judge_layouts(self):
+        for execution_count in (4, 6):
+            with self.subTest(execution_count=execution_count):
+                payload = snapshot()
+                payload["event"]["type"] = "SYNCRO"
+                payload["diver"]["participants"].append({"name": "Second"})
+                judges = ([{"type": "A", "position": index} for index in range(execution_count // 2)] +
+                          [{"type": "B", "position": index} for index in range(execution_count // 2)] +
+                          [{"type": "SYNCRO", "position": index} for index in range(5)])
+                payload["event"]["judges"]["panels"][0]["judges"] = judges
+                effective = [str(index) for index in range(len(judges))]
+                payload["diver"]["dive"].update(actualAwards=["7.0"] * len(judges), effectiveAwards=effective)
+                update = adapt_payload(payload, adjusted_awards=True)[0]
+                self.assertEqual(update.awards[:execution_count], tuple(effective[:execution_count]))
+                self.assertEqual(update.awards[6:], tuple(effective[execution_count:]))
 
     def test_finished_upcoming_ignores_historical_awards(self):
         payload = snapshot("dive")
@@ -125,7 +205,7 @@ class DiveCalcAdapterTests(unittest.TestCase):
                     payload["diver"]["dive"].update(result="26.40", total="118.80",
                                                    effectiveAwards=["0.0"] * 5)
                     payload["event"]["results"][0].update(rank=None, result=status)
-                    dive, ranking = adapt_payload(payload)
+                    dive, ranking = adapt_payload(payload, adjusted_awards=False)
                     self.assertEqual((dive.total, dive.rank), (status, ""))
                     self.assertEqual(dive.event.finished, False)
                     self.assertEqual((ranking.entries[0].status, ranking.entries[0].is_guest),
@@ -157,7 +237,7 @@ class DiveCalcAdapterTests(unittest.TestCase):
                 dive.update(penaltyA=penalty_a, penaltyB=penalty_b,
                             maxAwardA=maximum_a, maxAwardB=maximum_b)
                 warnings = []
-                update = adapt_payload(payload, warn=warnings.append)[0]
+                update = adapt_payload(payload, warn=warnings.append, adjusted_awards=False)[0]
                 self.assertEqual(update.penalty_text, expected)
                 self.assertEqual(update.awards, ("7.0",) * 4 + ("",) * 2 + ("7.0",) * 5)
                 self.assertEqual(warnings, [])
@@ -166,7 +246,7 @@ class DiveCalcAdapterTests(unittest.TestCase):
         payload = snapshot()
         payload["diver"]["dive"].update(maxAward="0.0", result="0.00", total="29.40",
                                        effectiveAwards=["0.0"] * 5)
-        dive = adapt_payload(payload)[0]
+        dive = adapt_payload(payload, adjusted_awards=False)[0]
         self.assertEqual((dive.penalty_text, dive.points, dive.total), ("Failed Dive", "0.00", "29.40"))
         self.assertEqual(dive.awards[:5], tuple(payload["diver"]["dive"]["actualAwards"]))
 
@@ -327,7 +407,7 @@ class DiveCalcAdapterTests(unittest.TestCase):
                 payload["event"]["judges"]["panels"][0]["judges"] = [{} for _ in range(count)]
                 payload["diver"]["dive"]["actualAwards"] = [str(index) for index in range(count)]
                 warnings = []
-                dive, _ = adapt_payload(payload, warn=warnings.append)
+                dive, _ = adapt_payload(payload, warn=warnings.append, adjusted_awards=False)
                 self.assertEqual((dive.judge_count, dive.awards[:count]), (count, tuple(str(index) for index in range(count))))
                 self.assertEqual(warnings, [])
 
@@ -358,7 +438,7 @@ class DiveCalcAdapterTests(unittest.TestCase):
                       [{"type": "SYNCRO", "position": index} for index in range(synchro_count)])
             payload["event"]["judges"]["panels"][0]["judges"] = judges
             payload["diver"]["dive"]["actualAwards"] = [str(index) for index in range(len(judges))]
-            update = adapt_payload(payload)[0]
+            update = adapt_payload(payload, adjusted_awards=False)[0]
             self.assertEqual(update.judge_count, execution_count + synchro_count)
             self.assertEqual(update.awards[:execution_count], tuple(str(index) for index in range(execution_count)))
             self.assertEqual(update.awards[6:], tuple(str(index) for index in range(execution_count, len(judges))))
@@ -410,6 +490,23 @@ class ReceiverTests(unittest.TestCase):
         updates, dropped = self.mailbox.drain()
         self.assertEqual(dropped, 0)
         self.assertEqual([updates[0].phase, updates[2].phase], [DivePhase.Awards, DivePhase.Upcoming])
+
+    def test_adjusted_setting_affects_only_subsequent_awards(self):
+        payload = snapshot()
+        payload["diver"]["dive"]["effectiveAwards"] = ["3.0"] * 5
+        body = json.dumps(payload).encode()
+        self.assertEqual(self.request(body=body)[0], 200)
+        self.receiver.configure_adjusted_awards(False)
+        adjusted_updates, _ = self.mailbox.drain()
+        self.assertEqual(adjusted_updates[0].awards[:5], ("3.0",) * 5)
+        self.assertEqual(self.mailbox.drain(), ([], 0))
+        self.assertEqual(self.request(body=body)[0], 200)
+        original_updates, _ = self.mailbox.drain()
+        self.assertEqual(original_updates[0].awards[:5], tuple(payload["diver"]["dive"]["actualAwards"]))
+        self.receiver.configure_adjusted_awards(True)
+        self.assertEqual(self.mailbox.drain(), ([], 0))
+        self.assertEqual(self.request(body=body)[0], 200)
+        self.assertEqual(self.mailbox.drain()[0][0].awards[:5], adjusted_updates[0].awards[:5])
 
     def test_replay_route_is_opt_in_and_does_not_publish_overlays(self):
         path = "/divecalc-replay"

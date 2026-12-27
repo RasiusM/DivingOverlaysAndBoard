@@ -143,6 +143,13 @@ class EventCountdownTests(unittest.TestCase):
 
 
 class ScriptPropertiesTests(unittest.TestCase):
+    def test_adjusted_marks_default_to_enabled(self):
+        settings = object()
+        with patch.object(diving_overlays, "dvov_script_defaults"), \
+             patch.object(diving_overlays.obs, "obs_data_set_default_bool") as set_default:
+            diving_overlays.script_defaults(settings)
+            set_default.assert_any_call(settings, "divecalc_adjusted_awards", True)
+
     def test_script_update_tracks_selected_source_before_transport_starts(self):
         settings = {"scoring_source": "divecalc", "divecalc_path": "/divecalc",
                     "divecalc_allowed_ip": "", "rootDir": "."}
@@ -197,6 +204,7 @@ class ScriptPropertiesTests(unittest.TestCase):
                 "divecalc_port": True,
                 "divecalc_path": True,
                 "divecalc_allowed_ip": True,
+                "divecalc_adjusted_awards": True,
                 "divecalc_replay_enabled": True,
                 "divecalc_replay_path": False,
                 "divecalc_replay_cooldown": False,
@@ -211,6 +219,7 @@ class ScriptPropertiesTests(unittest.TestCase):
                         "divecalc_port": source == "divecalc",
                         "divecalc_path": source == "divecalc",
                         "divecalc_allowed_ip": source == "divecalc",
+                        "divecalc_adjusted_awards": source == "divecalc",
                         "divecalc_replay_enabled": source == "divecalc",
                         "divecalc_replay_path": False,
                         "divecalc_replay_cooldown": False,
@@ -496,6 +505,28 @@ class ControllerTests(unittest.TestCase):
         text.assert_any_call(f"{overlay_data.JudgeAwardsBoardGrp.JExecPrefix}1", " 8½")
         text.assert_any_call(f"{overlay_data.JudgeAwardsBoardGrp.JExecPrefix}2", " 8½")
         text.assert_any_call(f"{overlay_data.JudgeAwardsBoardGrp.JExecPrefix}3", " 8 ")
+
+    def test_adjusted_divecalc_marks_reach_overlay_and_board(self):
+        from divecalc_adapter import adapt_payload
+
+        payload = {
+            "action": "awards",
+            "event": {"type": "NORMAL", "name": "Final", "finished": False},
+            "diver": {"name": "Diver", "dive": {
+                "dive": "101A", "position": 1,
+                "actualAwards": ["8.5", "7.0", "6.0"],
+                "effectiveAwards": ["6.5", "5.0", "4.0"],
+                "penalty": "2", "result": "21.70", "total": "40.00",
+            }},
+        }
+        update = adapt_payload(payload, adjusted_awards=True)[0]
+        with patch.object(overlay_data, "set_source_string") as text, \
+             patch.object(overlay_data, "set_source_file"), \
+             patch.object(overlay_data, "set_source_visibility"):
+            overlay_data.dvov_act_render_dive(update)
+        text.assert_any_call(f"{overlay_data.IndividualAwards.JudgePrefix}1", " 6½")
+        text.assert_any_call(f"{overlay_data.JudgeAwardsBoardGrp.JExecPrefix}1", " 6½")
+        text.assert_any_call(AwardsCommonGrp.Points, "21.70")
 
     def test_other_event_does_not_replace_redisplay_cache(self):
         selected = adapt_dive(make_message())
@@ -833,10 +864,14 @@ class TransportTests(unittest.TestCase):
              patch.object(diving_overlays.obs, "signal_handler_disconnect") as disconnect:
             diving_overlays.script_load(settings)
             create_udp.assert_not_called()
+            self.assertTrue(create_receiver.call_args.kwargs["adjusted_awards"])
+            fake_receiver.configure_adjusted_awards.assert_called_with(True)
             fake_receiver.configure_replay.assert_called_once_with("/divecalc-replay", 5)
             self.assertEqual(proc.call_args.args[1], "advss_register_script_condition")
             enabled["divecalc_replay_enabled"] = False
+            enabled["divecalc_adjusted_awards"] = False
             diving_overlays.script_update(settings)
+            fake_receiver.configure_adjusted_awards.assert_called_with(False)
             fake_receiver.configure_replay.assert_called_with(None)
             create_receiver.assert_called_once()
             proc.assert_called_once()
