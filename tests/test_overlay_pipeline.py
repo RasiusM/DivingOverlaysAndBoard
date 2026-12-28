@@ -1,6 +1,8 @@
 import unittest
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
 import sys
 from urllib.parse import parse_qsl, urlsplit
 from unittest.mock import MagicMock, mock_open, patch
@@ -132,7 +134,8 @@ class EventCountdownTests(unittest.TestCase):
         mailbox = UpdateMailbox()
         mailbox.publish(EventStartUpdate(self.start), 0)
         with patch.object(diving_overlays, "mailbox", mailbox), \
-             patch.object(diving_overlays, "startup_reset_pending", False), \
+             patch.object(diving_overlays, "startup_reset_pending", True), \
+             patch.object(diving_overlays, "startup_reset_attempts", 0), \
              patch.object(diving_overlays, "id_", 0), \
              patch.object(diving_overlays, "activeId", 0), \
              patch.object(diving_overlays, "scoring_source", "divecalc"), \
@@ -149,6 +152,7 @@ class ScriptPropertiesTests(unittest.TestCase):
              patch.object(diving_overlays.obs, "obs_data_set_default_bool") as set_default:
             diving_overlays.script_defaults(settings)
             set_default.assert_any_call(settings, "divecalc_adjusted_awards", True)
+            set_default.assert_any_call(settings, "validate_on_start", True)
 
     def test_script_update_tracks_selected_source_before_transport_starts(self):
         settings = {"scoring_source": "divecalc", "divecalc_path": "/divecalc",
@@ -192,6 +196,7 @@ class ScriptPropertiesTests(unittest.TestCase):
                  obs_properties_add_bool=MagicMock(side_effect=add_property),
                  obs_properties_add_int=MagicMock(side_effect=add_property),
                  obs_properties_add_text=MagicMock(side_effect=add_property),
+                 obs_properties_add_button=MagicMock(),
                  obs_property_set_modified_callback=MagicMock(side_effect=set_callback),
                  obs_properties_get=MagicMock(side_effect=lambda parent, name: properties[name]),
                  obs_property_set_visible=MagicMock(side_effect=lambda prop, visible: visibility.update({prop: visible})),
@@ -199,6 +204,10 @@ class ScriptPropertiesTests(unittest.TestCase):
                  obs_data_get_bool=MagicMock(side_effect=lambda data, name: data[name]),
              ):
             self.assertIs(diving_overlays.script_properties(), props)
+            diving_overlays.obs.obs_properties_add_bool.assert_any_call(
+                props, "validate_on_start", "Validate on start"
+            )
+            diving_overlays.obs.obs_properties_add_button.assert_not_called()
             self.assertEqual(visibility, {
                 "udp_polling_enabled": False,
                 "divecalc_port": True,
@@ -234,6 +243,135 @@ class ScriptPropertiesTests(unittest.TestCase):
             self.assertFalse(visibility["divecalc_replay_path"])
             self.assertFalse(visibility["divecalc_replay_cooldown"])
             self.assertTrue(settings["divecalc_replay_enabled"])
+
+
+class SetupValidationTests(unittest.TestCase):
+    def setUp(self):
+        path = Path(__file__).resolve().parents[1] / "Scenes" / "Diving_Streaming_and_Board.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.sources = {source["name"]: source for source in data["sources"]}
+        self.groups = {group["name"]: group for group in data["groups"]}
+
+    def items(self, scene):
+        return self.sources[scene]["settings"]["items"]
+
+    def validate(self, loaded_modules=None):
+        if loaded_modules is None:
+            loaded_modules = {
+                "gradient-source", "move-transition", "source-dock", "advanced-scene-switcher",
+                "dir-watch-media", "osi-branch-output",
+            }
+        with patch.multiple(
+            diving_overlays.obs,
+            obs_get_module=MagicMock(side_effect=lambda name: object() if name in loaded_modules else None),
+            obs_get_source_by_name=MagicMock(side_effect=self.sources.get),
+            obs_scene_from_source=MagicMock(side_effect=lambda source: source if source["id"] == "scene" else None),
+            obs_scene_enum_items=MagicMock(side_effect=lambda scene: scene["settings"]["items"] or None),
+            obs_sceneitem_is_group=MagicMock(
+                side_effect=lambda item: "children" in item or item.get("name") in self.groups
+            ),
+            obs_sceneitem_group_enum_items=MagicMock(side_effect=lambda item: item["children"]),
+            obs_sceneitem_get_source=MagicMock(
+                side_effect=lambda item: self.sources.get(item["name"]) or self.groups[item["name"]]
+            ),
+            obs_sceneitem_visible=MagicMock(side_effect=lambda item: item["visible"]),
+            obs_source_get_name=MagicMock(side_effect=lambda source: source["name"]),
+            obs_source_get_unversioned_id=MagicMock(side_effect=lambda source: source["id"]),
+            obs_source_release=MagicMock(),
+            sceneitem_list_release=MagicMock(),
+            script_log=MagicMock(),
+        ):
+            diving_overlays.validate_setup()
+            return [call.args for call in diving_overlays.obs.script_log.call_args_list]
+
+    def test_shipped_layout_allows_extra_graphics_and_a_dedicated_replay_camera(self):
+        self.items("LiveStream").append({"name": "Diving Art for projector", "visible": True})
+        for item in self.items("Video Source for Replay"):
+            item["visible"] = item["name"] == "Camera1"
+
+        self.assertEqual(self.validate(), [
+            (diving_overlays.obs.LOG_INFO, "Validate setup: No scene or required plugin issues found.")
+        ])
+
+    def test_missing_plugins_are_named_and_lib_prefixed_modules_are_recognized(self):
+        logs = self.validate({"libgradient-source", "move-transition", "libsource-dock"})
+        self.assertEqual(logs, [
+            (diving_overlays.obs.LOG_WARNING, "Validate setup: Required plugin "
+             f"'{name}' is not loaded. Install or enable it, then restart OBS. "
+             "See the OBS log if it still does not load.")
+            for name in ("Advanced Scene Switcher", "Directory Watch Media", "Branch Output")
+        ])
+
+        logs = self.validate(set())
+        self.assertEqual(len(logs), 6)
+        for name in ("Gradient Source", "Move Transition", "Source Dock",
+                     "Advanced Scene Switcher", "Directory Watch Media", "Branch Output"):
+            self.assertTrue(any(f"'{name}' is not loaded" in message for _, message in logs), logs)
+
+    def test_missing_sources_and_numbered_items_are_reported_but_not_prefixes(self):
+        del self.sources["Diver"]
+        del self.sources["Rnk_Score 10"]
+        del self.sources["JE7"]
+        logs = self.validate()
+        self.assertEqual(len(logs), 1)
+        message = logs[0][1]
+        self.assertIn("Required sources are missing: Diver, JE7, Rnk_Score 10.", message)
+        self.assertNotIn("'path'", message)
+
+    def test_missing_groups_are_checked_in_their_expected_scenes(self):
+        overlay = self.items("OverlayEvent")
+        overlay[:] = [item for item in overlay if item["name"] != "TVBanner"]
+        self.items("BoardEvent").append({"name": "TVBanner", "visible": True})
+        rankings = self.items("BoardRankings")
+        rankings[:] = [item for item in rankings if item["name"] != "BoardListLine 10"]
+        # A non-group item with the expected name must not satisfy the check.
+        del self.groups["BoardListLine 10"]
+        self.sources["BoardListLine 10"] = {"name": "BoardListLine 10", "id": "image_source"}
+        rankings.append({"name": "BoardListLine 10", "visible": True})
+        logs = self.validate()
+        self.assertEqual(len(logs), 2)
+        self.assertIn("'OverlayEvent': Required groups are missing: TVBanner.", logs[0][1])
+        self.assertIn("'BoardRankings': Required groups are missing: BoardListLine 10.", logs[1][1])
+
+    def test_missing_group_scene_is_reported(self):
+        del self.sources["BoardStartList"]
+        projector = self.items("ProjectorScreen Composite")
+        projector[:] = [item for item in projector if item["name"] != "BoardStartList"]
+        logs = self.validate()
+        self.assertTrue(any("Scene 'BoardStartList' is missing or is not a scene" in message
+                            for _, message in logs), logs)
+
+    def test_reports_scene_specific_fixes_and_requires_a_visible_camera_device(self):
+        stream = self.items("LiveStream")
+        stream[:] = [item for item in stream if item["name"] != "ProjectorScreen Composite"]
+        next(item for item in stream if item["name"] == "Active Video Source")["visible"] = False
+        stream.extend([{"name": "BoardEvent", "visible": True}, {"name": "Main", "visible": False}])
+        projector = self.items("ProjectorScreen Composite")
+        projector[:] = [item for item in projector if item["name"] not in ("BoardEvent", "BoardCountdown")]
+        self.items("Active Video Source").clear()
+        for item in self.items("Instant Replay Scene"):
+            item["visible"] = False
+        del self.sources["Video Source for Replay"]
+        self.items("Camera2")[:] = [{
+            "visible": False, "children": [{"name": "Iriun Camera 2", "visible": True}],
+        }]
+        for item in self.items("Camera3"):
+            item["visible"] = False
+
+        logs = self.validate()
+        for fragment in ("off-screen to trigger redraws", "Make 'Active Video Source' visible",
+                         "'BoardEvent' is not a preset subscene", "Move Video Capture Device 'Main'",
+                         "BoardEvent, BoardCountdown", "'Active Video Source': Make at least one source visible",
+                         "'Instant Replay Scene': Make at least one source visible",
+                         "Scene 'Video Source for Replay' is missing", "Camera feed is not set up",
+                         "Required sources are missing: Video Source for Replay"):
+            with self.subTest(fragment=fragment):
+                self.assertTrue(any(fragment in message for _, message in logs), logs)
+        self.assertEqual(len(logs), 10)
+        self.assertTrue(all(level == diving_overlays.obs.LOG_WARNING for level, _ in logs))
+
+        self.items("Camera2")[0]["visible"] = True
+        self.assertEqual(self.validate(), logs[:-1])
 
 
 class AdapterTests(unittest.TestCase):
@@ -632,6 +770,8 @@ class TransportTests(unittest.TestCase):
         diving_overlays.transport_generation = 0
         diving_overlays.startup_reset_pending = False
         diving_overlays.startup_reset_attempts = 0
+        diving_overlays.startup_validation_pending = False
+        diving_overlays.startup_validation_callback_registered = False
 
     def test_referee_packet_is_normalized_before_dispatch(self):
         message = make_message(j1="5", points="21.00")
@@ -763,13 +903,81 @@ class TransportTests(unittest.TestCase):
     def test_unload_stops_transport_and_common_timers(self):
         udp_socket = MagicMock()
         diving_overlays.startup_reset_pending = True
+        diving_overlays.startup_validation_pending = True
+        diving_overlays.startup_validation_callback_registered = True
         with patch.object(diving_overlays, "udp_sock", udp_socket), \
-             patch.object(diving_overlays, "dvov_script_unload") as common_unload:
+             patch.object(diving_overlays, "dvov_script_unload") as common_unload, \
+             patch.object(diving_overlays.obs, "obs_frontend_remove_event_callback") as remove_event:
             diving_overlays.script_unload()
             udp_socket.close.assert_called_once()
             common_unload.assert_called_once()
+            remove_event.assert_called_once_with(diving_overlays._validation_frontend_event)
             self.assertEqual(diving_overlays.transport_generation, 1)
             self.assertFalse(diving_overlays.startup_reset_pending)
+            self.assertFalse(diving_overlays.startup_validation_pending)
+            self.assertFalse(diving_overlays.startup_validation_callback_registered)
+
+    def test_validate_on_start_waits_for_frontend_and_runs_only_once(self):
+        for enabled in (True, False):
+            with self.subTest(enabled=enabled), \
+                 patch.object(diving_overlays, "script_loaded", False), \
+                 patch.object(diving_overlays, "startup_validation_pending", False), \
+                 patch.object(diving_overlays, "startup_validation_callback_registered", False), \
+                 patch.object(diving_overlays, "startup_reset_pending", False), \
+                 patch.object(diving_overlays, "scoring_source", "divecalc"), \
+                 patch.object(diving_overlays, "id_", 0), \
+                 patch.object(diving_overlays, "activeId", 0), \
+                 patch.object(diving_overlays, "replay_trigger_signal", "registered"), \
+                 patch.object(diving_overlays, "dvov_script_load"), \
+                 patch.object(diving_overlays, "_register_replay_condition"), \
+                 patch.object(diving_overlays, "script_update"), \
+                 patch.object(diving_overlays, "init"), \
+                 patch.object(diving_overlays, "validate_setup") as validate, \
+                 patch.object(diving_overlays, "is_source_available", return_value=False), \
+                 patch.object(state_controls, "set_event_a"), \
+                 patch.object(diving_overlays.obs, "obs_frontend_get_current_scene", return_value=None), \
+                 patch.object(diving_overlays.obs, "obs_frontend_add_event_callback") as add_event, \
+                 patch.object(diving_overlays.obs, "obs_data_get_bool", return_value=enabled):
+                diving_overlays.script_load(object())
+                validate.assert_not_called()
+                for _ in range(diving_overlays.STARTUP_RESET_MAX_ATTEMPTS + 1):
+                    diving_overlays.udp_timer_callback()
+                validate.assert_not_called()
+                if enabled:
+                    add_event.assert_called_once_with(diving_overlays._validation_frontend_event)
+                    diving_overlays._validation_frontend_event(diving_overlays.obs.OBS_FRONTEND_EVENT_FINISHED_LOADING)
+                    diving_overlays._validation_frontend_event(diving_overlays.obs.OBS_FRONTEND_EVENT_FINISHED_LOADING)
+                else:
+                    add_event.assert_not_called()
+                self.assertEqual(validate.call_count, int(enabled))
+
+    def test_validate_on_script_reload_with_current_scene(self):
+        scene = object()
+        with patch.object(diving_overlays, "script_loaded", False), \
+             patch.object(diving_overlays, "startup_validation_pending", False), \
+             patch.object(diving_overlays, "startup_validation_callback_registered", False), \
+             patch.object(diving_overlays, "replay_trigger_signal", "registered"), \
+             patch.object(diving_overlays, "dvov_script_load"), \
+             patch.object(diving_overlays, "_register_replay_condition"), \
+             patch.object(diving_overlays, "script_update"), \
+             patch.object(diving_overlays, "init"), \
+             patch.object(diving_overlays.obs, "obs_data_get_bool", return_value=True), \
+             patch.object(diving_overlays.obs, "obs_frontend_get_current_scene", return_value=scene), \
+             patch.object(diving_overlays.obs, "obs_source_release") as release, \
+             patch.object(diving_overlays, "validate_setup") as validate:
+            diving_overlays.script_load(object())
+            release.assert_called_once_with(scene)
+            validate.assert_called_once_with()
+            diving_overlays._validation_frontend_event(diving_overlays.obs.OBS_FRONTEND_EVENT_FINISHED_LOADING)
+            validate.assert_called_once_with()
+
+    def test_validate_on_start_waits_for_scene_collection_change(self):
+        with patch.object(diving_overlays, "startup_validation_pending", True), \
+             patch.object(diving_overlays, "validate_setup") as validate:
+            diving_overlays._validation_frontend_event(diving_overlays.obs.OBS_FRONTEND_EVENT_SCENE_CHANGED)
+            validate.assert_not_called()
+            diving_overlays._validation_frontend_event(diving_overlays.obs.OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED)
+            validate.assert_called_once_with()
 
     def test_switch_sources_clears_state_and_stops_receiver(self):
         state_controls.latest_dives["a"] = adapt_dive(make_message())
@@ -842,7 +1050,7 @@ class TransportTests(unittest.TestCase):
                   "divecalc_replay_path": "/divecalc-replay"}
         fake_receiver = MagicMock()
         settings_ints = {"divecalc_port": 8765, "divecalc_replay_cooldown": 5}
-        enabled = {"divecalc_replay_enabled": True}
+        enabled = {"divecalc_replay_enabled": True, "validate_on_start": False}
         with patch.object(diving_overlays, "script_loaded", False), \
              patch.object(diving_overlays, "transport_config", None), \
              patch.object(diving_overlays, "scoring_source", "diverecorder"), \

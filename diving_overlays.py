@@ -26,6 +26,7 @@ from enums import (EventABGrp, EventInfo, EventInfoGrp, IndividualAwards, JudgeA
 from update_mailbox import UpdateMailbox
 from divecalc_adapter import parse_descriptions
 from divecalc_receiver import DiveCalcReceiver
+from scene_setup import setup_warnings
 import state_controls
 
 # ---------- Globals
@@ -48,6 +49,8 @@ DEFAULT_REPLAY_COOLDOWN = 5
 # OBS can load the script before its scene sources; defer startup resets.
 startup_reset_pending = False
 startup_reset_attempts = 0
+startup_validation_pending = False
+startup_validation_callback_registered = False
 STARTUP_RESET_MAX_ATTEMPTS = 50  # 200 ms timer intervals, approximately 10 seconds
 # Mirror the text, file and status sources written by set_event_a's reset.
 # Keep this list in sync with overlay_data.clear_data and the list sources.
@@ -386,7 +389,7 @@ def udp_timer_callback():
 
 # ---------- OBS script lifecycle ----------
 def script_description():
-    return "<center><h2>Diving Overlays v2.0.0 (beta.1)</h2></center><p>Display competition data from DiveRecorder or DiveCalc using the Diving Streaming and Board scene collection." \
+    return "<center><h2>Diving Overlays v2.0.0</h2></center><p>Display competition data from DiveRecorder or DiveCalc using the Diving Streaming and Board scene collection." \
         "<br>Contact diving.overlays.obs@gmail.com for support or " \
         '<a href="https://github.com/RasiusM/DivingOverlaysAndBoard/issues">file an issue on GitHub</a></p>'
 
@@ -406,6 +409,27 @@ def scoring_source_modified(props, property, settings):
     set_scoring_source_visibility(props, source, obs.obs_data_get_bool(settings, "divecalc_replay_enabled"))
     # Tell OBS to rebuild the property UI with the updated visibility.
     return True
+
+
+def validate_setup():
+    warnings = setup_warnings()
+    if warnings:
+        for warning in warnings:
+            obs.script_log(obs.LOG_WARNING, f"Validate setup: {warning}")
+    else:
+        obs.script_log(obs.LOG_INFO, "Validate setup: No scene or required plugin issues found.")
+
+
+def _run_startup_validation():
+    global startup_validation_pending
+    if startup_validation_pending:
+        startup_validation_pending = False
+        validate_setup()
+
+
+def _validation_frontend_event(event):
+    if event in (obs.OBS_FRONTEND_EVENT_FINISHED_LOADING, obs.OBS_FRONTEND_EVENT_SCENE_COLLECTION_CHANGED):
+        _run_startup_validation()
 
 
 def script_properties():
@@ -432,6 +456,7 @@ def script_properties():
     # OBS can recreate the property list without applying modification callbacks.
     set_scoring_source_visibility(props, selected_scoring_source, replay_enabled)
 
+    obs.obs_properties_add_bool(props, "validate_on_start", "Validate on start")
     return props
 
 
@@ -439,6 +464,7 @@ def script_defaults(settings):
     log_info_if_debug(debug, "------------------------------ script_defaults() called")
 
     obs.obs_data_set_default_bool(settings, "udp_polling_enabled", True)
+    obs.obs_data_set_default_bool(settings, "validate_on_start", True)
     obs.obs_data_set_default_string(settings, "scoring_source", "diverecorder")
     obs.obs_data_set_default_int(settings, "divecalc_port", 8765)
     obs.obs_data_set_default_string(settings, "divecalc_path", "/divecalc")
@@ -553,7 +579,7 @@ def _unregister_replay_condition():
 
 
 def script_load(settings):
-    global script_loaded
+    global script_loaded, startup_validation_pending, startup_validation_callback_registered
     log_info_if_debug(debug, "------------------------------ script_load() called")
 
     dvov_script_load(settings)
@@ -561,6 +587,15 @@ def script_load(settings):
     _register_replay_condition()
     if not replay_trigger_signal:
         obs.timer_add(_retry_replay_condition_registration, 1000)
+    startup_validation_pending = obs.obs_data_get_bool(settings, "validate_on_start")
+    if startup_validation_pending:
+        obs.obs_frontend_add_event_callback(_validation_frontend_event)
+        startup_validation_callback_registered = True
+        # On a manual script reload the frontend has already finished loading.
+        scene = obs.obs_frontend_get_current_scene()
+        if scene is not None:
+            obs.obs_source_release(scene)
+            _run_startup_validation()
     script_loaded = True
     script_update(settings)
     init()
@@ -627,14 +662,19 @@ def _restart_transport(config):
 
 def script_unload():
     global udp_sock, transport_generation, receiver, script_loaded, transport_config, startup_reset_pending
+    global startup_validation_pending, startup_validation_callback_registered
 
     # Stop consumers and invalidate publishers before clearing shared state.
     # Common cleanup also removes timers registered by the helper modules.
     obs.timer_remove(udp_timer_callback)
     obs.timer_remove(_retry_replay_condition_registration)
+    if startup_validation_callback_registered:
+        obs.obs_frontend_remove_event_callback(_validation_frontend_event)
+        startup_validation_callback_registered = False
     script_loaded = False
     transport_config = None
     startup_reset_pending = False
+    startup_validation_pending = False
     if receiver:
         receiver.stop()
         receiver = None

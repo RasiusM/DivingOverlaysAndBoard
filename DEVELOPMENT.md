@@ -108,6 +108,9 @@ DiveRecorder can run two events (A and B); the operator displays one (F4).
 When startup changes the initial provider, the display reset waits for the OBS
 sources it clears, for up to 10 seconds. Incoming updates remain queued until the
 reset runs; genuinely missing sources are then reported by the normal reset.
+When **Validate on start** is enabled, setup validation waits for OBS to finish
+loading the frontend (or changing the scene collection). On a script reload
+with a current scene already available, it runs immediately.
 
 Python keeps helper modules imported across script reloads, so module state and
 hotkey registration can persist. Restart OBS after changing helper modules.

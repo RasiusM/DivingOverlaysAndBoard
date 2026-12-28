@@ -645,7 +645,7 @@
                             "y": 130.00006103515625
                         },
                         "pos_rel": {
-                            "x": 0.4777773320674896,
+                            "x": 0.477777361869812,
                             "y": -0.7592591643333435
                         },
                         "scale": {
@@ -1029,7 +1029,7 @@
                             "y": 123.0
                         },
                         "pos_rel": {
-                            "x": 0.13518495857715607,
+                            "x": 0.13518500328063965,
                             "y": -0.7722222208976746
                         },
                         "scale": {
@@ -1088,7 +1088,7 @@
                             "y": 130.00003051757812
                         },
                         "pos_rel": {
-                            "x": 0.0907420963048935,
+                            "x": 0.09074211120605469,
                             "y": -0.7592592239379883
                         },
                         "scale": {
@@ -1170,7 +1170,7 @@
                             "y": 96.0
                         },
                         "pos_rel": {
-                            "x": 0.27222198247909546,
+                            "x": 0.2722219228744507,
                             "y": -0.8222222328186035
                         },
                         "scale": {
@@ -3543,7 +3543,7 @@
                             "y": 110.0
                         },
                         "pos_rel": {
-                            "x": -0.46851852536201477,
+                            "x": -0.4685184955596924,
                             "y": -0.7962962985038757
                         },
                         "scale": {
@@ -4033,7 +4033,7 @@
                             "y": 555.0
                         },
                         "pos_rel": {
-                            "x": 0.07407407462596893,
+                            "x": 0.07407402992248535,
                             "y": 0.027777791023254395
                         },
                         "scale": {
@@ -4523,7 +4523,7 @@
                             "y": 830.0
                         },
                         "pos_rel": {
-                            "x": 0.8888891339302063,
+                            "x": 0.8888891935348511,
                             "y": 0.5370370149612427
                         },
                         "scale": {
@@ -4597,11 +4597,11 @@
                         "id": 61,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 1470.0001220703125,
+                            "x": 1470.0,
                             "y": 838.0001220703125
                         },
                         "pos_rel": {
-                            "x": 0.9444446563720703,
+                            "x": 0.9444445371627808,
                             "y": 0.5518521070480347
                         },
                         "scale": {
@@ -4931,7 +4931,7 @@
                             "y": 540.0
                         },
                         "pos_rel": {
-                            "x": 0.07407407462596893,
+                            "x": 0.07407402992248535,
                             "y": 0.0
                         },
                         "scale": {
@@ -4986,7 +4986,7 @@
                             "y": 540.0
                         },
                         "pos_rel": {
-                            "x": -0.20370370149612427,
+                            "x": -0.20370376110076904,
                             "y": 0.0
                         },
                         "scale": {
@@ -5492,7 +5492,7 @@
                             "y": 732.0001220703125
                         },
                         "pos_rel": {
-                            "x": 0.9444444179534912,
+                            "x": 0.9444445371627808,
                             "y": 0.35555577278137207
                         },
                         "scale": {
@@ -5547,7 +5547,7 @@
                             "y": 930.0
                         },
                         "pos_rel": {
-                            "x": 0.8888888955116272,
+                            "x": 0.888888955116272,
                             "y": 0.7222222089767456
                         },
                         "scale": {
@@ -5602,7 +5602,7 @@
                             "y": 945.0
                         },
                         "pos_rel": {
-                            "x": 0.9444444179534912,
+                            "x": 0.9444445371627808,
                             "y": 0.75
                         },
                         "scale": {
@@ -5877,7 +5877,7 @@
                             "y": 130.00003051757812
                         },
                         "pos_rel": {
-                            "x": 0.9999995231628418,
+                            "x": 0.9999994039535522,
                             "y": -0.7592592239379883
                         },
                         "scale": {
@@ -6633,11 +6633,11 @@
                         "id": 198,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 850.0000610351562,
+                            "x": 850.0,
                             "y": 120.0
                         },
                         "pos_rel": {
-                            "x": -0.2037035971879959,
+                            "x": -0.2037036418914795,
                             "y": -0.7777777910232544
                         },
                         "scale": {
@@ -6696,7 +6696,7 @@
                             "y": 120.0
                         },
                         "pos_rel": {
-                            "x": -0.35185185074806213,
+                            "x": -0.35185182094573975,
                             "y": -0.7777777910232544
                         },
                         "scale": {
@@ -16479,11 +16479,11 @@
                         "id": 6,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 850.0000610351562,
+                            "x": 850.0,
                             "y": 120.0
                         },
                         "pos_rel": {
-                            "x": -0.2037035971879959,
+                            "x": -0.2037036418914795,
                             "y": -0.7777777910232544
                         },
                         "scale": {
@@ -16542,7 +16542,7 @@
                             "y": 120.0
                         },
                         "pos_rel": {
-                            "x": -0.35185185074806213,
+                            "x": -0.35185182094573975,
                             "y": -0.7777777910232544
                         },
                         "scale": {
@@ -17347,11 +17347,11 @@
                         "id": 8,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 850.0000610351562,
+                            "x": 850.0,
                             "y": 120.0
                         },
                         "pos_rel": {
-                            "x": -0.2037035971879959,
+                            "x": -0.2037036418914795,
                             "y": -0.7777777910232544
                         },
                         "scale": {
@@ -18093,11 +18093,11 @@
                         "id": 8,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 850.0000610351562,
+                            "x": 850.0,
                             "y": 120.0
                         },
                         "pos_rel": {
-                            "x": -0.2037035971879959,
+                            "x": -0.2037036418914795,
                             "y": -0.7777777910232544
                         },
                         "scale": {
@@ -19514,11 +19514,11 @@
                         "group_item_backup": false,
                         "pos": {
                             "x": 0.0,
-                            "y": 230.0
+                            "y": 293.99993896484375
                         },
                         "pos_rel": {
                             "x": -1.7777777910232544,
-                            "y": -0.5740740895271301
+                            "y": -0.45555567741394043
                         },
                         "scale": {
                             "x": 1.0,
@@ -19569,11 +19569,11 @@
                         "group_item_backup": false,
                         "pos": {
                             "x": 0.0,
-                            "y": 0.0
+                            "y": 63.9998779296875
                         },
                         "pos_rel": {
                             "x": -1.7777777910232544,
-                            "y": -1.0
+                            "y": -0.8814817070960999
                         },
                         "scale": {
                             "x": 1.0,
@@ -19678,20 +19678,20 @@
                         "id": 2,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 1511.0,
-                            "y": 22.0
+                            "x": 1572.0,
+                            "y": 84.0
                         },
                         "pos_rel": {
-                            "x": 1.020370364189148,
-                            "y": -0.9592592716217041
+                            "x": 1.1333333253860474,
+                            "y": -0.8444444537162781
                         },
                         "scale": {
-                            "x": 0.2109375,
-                            "y": 0.21111111342906952
+                            "x": 0.1692708283662796,
+                            "y": 0.16944444179534912
                         },
                         "scale_rel": {
-                            "x": 0.2109375,
-                            "y": 0.21111111342906952
+                            "x": 0.1692708283662796,
+                            "y": 0.16944444179534912
                         },
                         "bounds": {
                             "x": 0.0,
@@ -20072,11 +20072,11 @@
                         "group_item_backup": false,
                         "pos": {
                             "x": 0.0,
-                            "y": 79.99996948242188
+                            "y": 79.99993896484375
                         },
                         "pos_rel": {
                             "x": -1.7777777910232544,
-                            "y": -0.8518518805503845
+                            "y": -0.8518519401550293
                         },
                         "scale": {
                             "x": 1.0,
@@ -26618,11 +26618,11 @@
                         "id": 136,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 1562.0,
+                            "x": 1561.9998779296875,
                             "y": 145.0
                         },
                         "pos_rel": {
-                            "x": 1.1148147583007812,
+                            "x": 1.1148146390914917,
                             "y": -0.7314814925193787
                         },
                         "scale": {
@@ -26787,7 +26787,7 @@
                             "y": 145.0
                         },
                         "pos_rel": {
-                            "x": 0.20000000298023224,
+                            "x": 0.20000004768371582,
                             "y": -0.7314814925193787
                         },
                         "scale": {
@@ -28194,8 +28194,8 @@
             "name": "Status"
         }
     ],
-    "current_scene": "LiveStream",
-    "current_program_scene": "LiveStream",
+    "current_scene": "LiveStream - Clean",
+    "current_program_scene": "LiveStream - Clean",
     "canvases": [],
     "current_transition": "Fade",
     "transition_duration": 300,
@@ -28240,7 +28240,7 @@
     "saved_projectors": [],
     "preview_locked": false,
     "scaling_enabled": false,
-    "scaling_level": -8,
+    "scaling_level": -3,
     "scaling_off_x": 0.0,
     "scaling_off_y": 0.0,
     "modules": {
@@ -41297,7 +41297,7 @@
                     "properties": false,
                     "filters": false,
                     "textinput": false,
-                    "geometry": "AdnQywADAAAAAAAAAAAAFQAAA7EAAAI/AAAAAAAAAAD//////////wAAAAAAAAAACgAAAAAAAAAAFQAAA7EAAAI/",
+                    "geometry": "AdnQywADAAAAAAAAAAAAFQAAAiIAAAE9AAAAAAAAAAD//////////wAAAAEAAAAACgAAAAAAAAAAFQAAAiIAAAE9",
                     "split": "AAAA/wAAAAEAAAABAAAAHgD/////AQAAAAIA",
                     "window": "",
                     "dockarea": 8,
@@ -41961,7 +41961,7 @@
                         "name": "HeaderLogo",
                         "source_uuid": "3b35f467-6ac5-4a74-b2ff-5ff4a07f2983",
                         "visible": true,
-                        "locked": true,
+                        "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -41978,20 +41978,20 @@
                         "id": 1,
                         "group_item_backup": false,
                         "pos": {
-                            "x": 831.5,
-                            "y": 10.0
+                            "x": 822.0,
+                            "y": 0.0
                         },
                         "pos_rel": {
-                            "x": -0.23796296119689941,
-                            "y": -0.9814814925193787
+                            "x": -0.25555557012557983,
+                            "y": -1.0
                         },
                         "scale": {
-                            "x": 0.16062499582767487,
-                            "y": 0.16111111640930176
+                            "x": 0.14399999380111694,
+                            "y": 0.14399999380111694
                         },
                         "scale_rel": {
-                            "x": 0.16062499582767487,
-                            "y": 0.16111111640930176
+                            "x": 0.14399999380111694,
+                            "y": 0.14399999380111694
                         },
                         "bounds": {
                             "x": 1.0,
@@ -43160,7 +43160,7 @@
                     {
                         "name": "MainBoard",
                         "source_uuid": "6566441a-5ebb-4174-879e-e6ad8a566eaa",
-                        "visible": false,
+                        "visible": true,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -43657,7 +43657,7 @@
                     {
                         "name": "DiveInfoBoard",
                         "source_uuid": "e543ee24-2818-43c2-837c-03413e127eef",
-                        "visible": false,
+                        "visible": true,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -43928,11 +43928,11 @@
                         "id": 61,
                         "group_item_backup": true,
                         "pos": {
-                            "x": 1469.9998779296875,
+                            "x": 1469.999755859375,
                             "y": 838.0001220703125
                         },
                         "pos_rel": {
-                            "x": 0.9444442391395569,
+                            "x": 0.9444440007209778,
                             "y": 0.5518521070480347
                         },
                         "scale": {
@@ -48339,7 +48339,7 @@
                     {
                         "name": "BoardListLine 2",
                         "source_uuid": "2e0eb506-4019-45db-a801-bad6f0c8be7a",
-                        "visible": false,
+                        "visible": true,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -48671,7 +48671,7 @@
                     {
                         "name": "BoardListLine 1",
                         "source_uuid": "c31d755d-7d22-4972-bdcc-d1697476069f",
-                        "visible": false,
+                        "visible": true,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -50318,7 +50318,7 @@
                     {
                         "name": "BoardStartListLine 7",
                         "source_uuid": "37ba06c0-032a-4a10-bfee-52957ac4a187",
-                        "visible": true,
+                        "visible": false,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -50595,7 +50595,7 @@
                     {
                         "name": "BoardStartListLine 6",
                         "source_uuid": "1b653c6d-bb6d-4d36-bc64-621e4ab27df5",
-                        "visible": true,
+                        "visible": false,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -50872,7 +50872,7 @@
                     {
                         "name": "BoardStartListLine 5",
                         "source_uuid": "0e297200-9d81-47c1-a558-d1bc09d20b12",
-                        "visible": true,
+                        "visible": false,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -51149,7 +51149,7 @@
                     {
                         "name": "BoardStartListLine 4",
                         "source_uuid": "ee521397-a996-4fa6-b4a6-d8015f47f4e6",
-                        "visible": true,
+                        "visible": false,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -51426,7 +51426,7 @@
                     {
                         "name": "BoardStartListLine 3",
                         "source_uuid": "f821848c-03a9-4fef-a129-42362a955a8a",
-                        "visible": true,
+                        "visible": false,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -53776,7 +53776,7 @@
             "id": "text_gdiplus",
             "versioned_id": "text_gdiplus_v2",
             "settings": {
-                "text": "3m",
+                "text": "1m",
                 "font": {
                     "face": "DejaVu Sans Condensed",
                     "style": "Book",
@@ -53902,7 +53902,7 @@
             "id": "text_gdiplus",
             "versioned_id": "text_gdiplus_v2",
             "settings": {
-                "text": "Back Dive, Tuck",
+                "text": "Back 1/2 Twist, Straight",
                 "font": {
                     "face": "DejaVu Sans Condensed",
                     "style": "Book",
@@ -53970,7 +53970,7 @@
             "id": "text_gdiplus",
             "versioned_id": "text_gdiplus_v2",
             "settings": {
-                "text": "1.7",
+                "text": "1.8",
                 "font": {
                     "face": "DejaVu Sans Condensed",
                     "style": "Book",
@@ -54097,7 +54097,7 @@
             "id": "text_gdiplus",
             "versioned_id": "text_gdiplus_v2",
             "settings": {
-                "text": "201C",
+                "text": "5211A",
                 "font": {
                     "face": "DejaVu Sans Condensed",
                     "style": "Book",
@@ -54223,7 +54223,7 @@
             "id": "image_source",
             "versioned_id": "image_source",
             "settings": {
-                "file": "U:/_Personal/OBS/Packages/DivingOverlays/Media/Art/generic_logo.png"
+                "file": "U:/_Personal/OBS/Packages/DivingOverlays/Media - Local/Art - Hobiverse/Hobiverse_Pagrindinis_baltas_logo.png"
             },
             "mixers": 0,
             "sync": 0,
@@ -54995,8 +54995,8 @@
             "versioned_id": "ffmpeg_source",
             "settings": {
                 "hw_decode": true,
+                "local_file": "U:/_Personal/OBS/Packages/DivingOverlays/Media/CompetitionRecordingForTryingOutOverlays.mp4",
                 "is_local_file": true,
-                "local_file": "/Media/CompetitionRecordingForTryingOutOverlays.mp4",
                 "looping": true
             },
             "mixers": 255,
@@ -55470,7 +55470,7 @@
                     {
                         "name": "Replay Indicator",
                         "source_uuid": "7dbbb595-3b94-412b-9b79-1abcc3a3e979",
-                        "visible": true,
+                        "visible": false,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -57413,7 +57413,7 @@
             "versioned_id": "scene",
             "settings": {
                 "custom_size": false,
-                "id_counter": 14,
+                "id_counter": 15,
                 "items": [
                     {
                         "name": "ProjectorScreen Composite",
@@ -57440,8 +57440,8 @@
                             "y": 629.0
                         },
                         "pos_rel": {
-                            "x": 1.9814814329147339,
-                            "y": 0.16481482982635498
+                            "x": 1.9812500476837158,
+                            "y": 0.16458332538604736
                         },
                         "scale": {
                             "x": -0.01406249962747097,
@@ -57474,7 +57474,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -57495,7 +57495,7 @@
                             "y": 0.0
                         },
                         "pos_rel": {
-                            "x": -1.7777777910232544,
+                            "x": -1.7776042222976685,
                             "y": -1.0
                         },
                         "scale": {
@@ -57529,7 +57529,7 @@
                         "name": "Instant Replay Scene",
                         "source_uuid": "9c94fcb1-1bef-455b-bb36-baf88eff38ff",
                         "visible": false,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -57550,7 +57550,7 @@
                             "y": 0.0
                         },
                         "pos_rel": {
-                            "x": -1.7777777910232544,
+                            "x": -1.7776042222976685,
                             "y": -1.0
                         },
                         "scale": {
@@ -57566,8 +57566,8 @@
                             "y": 1.0
                         },
                         "bounds_rel": {
-                            "x": 0.0018518518190830946,
-                            "y": 0.0018518518190830946
+                            "x": 0.0020833334419876337,
+                            "y": 0.0020833334419876337
                         },
                         "scale_filter": "disable",
                         "blend_method": "default",
@@ -57584,7 +57584,7 @@
                         "name": "OverlayEvent",
                         "source_uuid": "9ebbc7a5-c039-48ac-b658-0823e51e7112",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -57605,7 +57605,7 @@
                             "y": 0.0
                         },
                         "pos_rel": {
-                            "x": -1.7777777910232544,
+                            "x": -1.7776042222976685,
                             "y": -1.0
                         },
                         "scale": {
@@ -57743,7 +57743,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -57890,7 +57890,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58041,7 +58041,7 @@
                         "name": "Highlights",
                         "source_uuid": "86298232-cf3a-4870-b022-55d8ca533ce5",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58335,7 +58335,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58389,8 +58389,8 @@
                     {
                         "name": "OverlayRankings",
                         "source_uuid": "b4e710cc-fce5-46bf-be2e-900634923e80",
-                        "visible": true,
-                        "locked": false,
+                        "visible": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58549,7 +58549,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58696,7 +58696,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58751,7 +58751,7 @@
                         "name": "OverlayCountdown",
                         "source_uuid": "cf472746-3f88-4e49-ade9-6c8a7607c7c8",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58912,7 +58912,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -58967,7 +58967,7 @@
                         "name": "OverlaySchedule",
                         "source_uuid": "36d7754a-b179-4027-986a-4662262d5107",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -59128,7 +59128,7 @@
                         "name": "Active Video Source",
                         "source_uuid": "eca4b1ce-8878-41c8-a909-df383d8b7063",
                         "visible": true,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -59183,7 +59183,7 @@
                         "name": "OverlayStartList",
                         "source_uuid": "bc3ff40d-c40b-4c0c-9147-439e4f326379",
                         "visible": false,
-                        "locked": false,
+                        "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
                             "x": 1920.0,
@@ -59307,11 +59307,11 @@
                         "group_item_backup": true,
                         "pos": {
                             "x": 284.0,
-                            "y": 380.0000915527344
+                            "y": 380.00006103515625
                         },
                         "pos_rel": {
                             "x": -1.2518517971038818,
-                            "y": -0.2962961196899414
+                            "y": -0.2962961792945862
                         },
                         "scale": {
                             "x": 1.0,
@@ -59669,7 +59669,7 @@
                             "duration": 0
                         },
                         "private_settings": {
-                            "collapsed": false
+                            "collapsed": true
                         }
                     },
                     {
@@ -60570,11 +60570,11 @@
                         "group_item_backup": true,
                         "pos": {
                             "x": 0.0,
-                            "y": 230.00006103515625
+                            "y": 230.00003051757812
                         },
                         "pos_rel": {
                             "x": -1.7777777910232544,
-                            "y": -0.5740739703178406
+                            "y": -0.5740740299224854
                         },
                         "scale": {
                             "x": 1.0,
@@ -60625,11 +60625,11 @@
                         "group_item_backup": true,
                         "pos": {
                             "x": 0.0,
-                            "y": 6.103515625e-5
+                            "y": -6.103515625e-5
                         },
                         "pos_rel": {
                             "x": -1.7777777910232544,
-                            "y": -0.9999998807907104
+                            "y": -1.0000001192092896
                         },
                         "scale": {
                             "x": 1.0,
@@ -60680,11 +60680,11 @@
                         "group_item_backup": true,
                         "pos": {
                             "x": 0.0,
-                            "y": 6.103515625e-5
+                            "y": -63.99993896484375
                         },
                         "pos_rel": {
                             "x": -1.7777777910232544,
-                            "y": -0.9999998807907104
+                            "y": -1.118518352508545
                         },
                         "scale": {
                             "x": 1.0,
@@ -60734,20 +60734,20 @@
                         "id": 2,
                         "group_item_backup": true,
                         "pos": {
-                            "x": 1511.0,
-                            "y": 22.00006103515625
+                            "x": 1572.0,
+                            "y": 20.00006103515625
                         },
                         "pos_rel": {
-                            "x": 1.020370364189148,
-                            "y": -0.9592591524124146
+                            "x": 1.1333333253860474,
+                            "y": -0.9629628658294678
                         },
                         "scale": {
-                            "x": 0.2109375,
-                            "y": 0.21111111342906952
+                            "x": 0.1692708283662796,
+                            "y": 0.16944444179534912
                         },
                         "scale_rel": {
-                            "x": 0.2109375,
-                            "y": 0.21111111342906952
+                            "x": 0.1692708283662796,
+                            "y": 0.16944444179534912
                         },
                         "bounds": {
                             "x": 0.0,
@@ -60790,11 +60790,11 @@
                         "group_item_backup": false,
                         "pos": {
                             "x": 0.0,
-                            "y": 6.103515625e-5
+                            "y": -63.99993896484375
                         },
                         "pos_rel": {
                             "x": -1.7777777910232544,
-                            "y": -0.9999998807907104
+                            "y": -1.118518352508545
                         },
                         "scale": {
                             "x": 1.0,
@@ -60900,7 +60900,7 @@
                     "flags": 0,
                     "volume": 1.0,
                     "balance": 0.5,
-                    "enabled": true,
+                    "enabled": false,
                     "muted": false,
                     "push-to-mute": false,
                     "push-to-mute-delay": 0,
@@ -62181,7 +62181,7 @@
                             "duration": 300
                         },
                         "private_settings": {
-                            "collapsed": true
+                            "collapsed": false
                         }
                     },
                     {
@@ -62676,6 +62676,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -63052,6 +63053,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": true
                             },
@@ -64058,6 +64060,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -64478,6 +64481,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -64780,6 +64784,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -65774,6 +65779,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -66650,6 +66656,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -67408,6 +67415,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -68048,6 +68056,7 @@
                             "versioned_id": "wipe_transition",
                             "name": "SynchroAwards9 Show Transition",
                             "transition": {
+                                "luma_image": "linear-h.png",
                                 "luma_softness": 0.1,
                                 "luma_invert": false
                             },
@@ -70041,7 +70050,7 @@
                     {
                         "name": "ListLine 7",
                         "source_uuid": "686b725e-60b3-4fb9-ac6f-0053fde25295",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -70495,7 +70504,7 @@
                     {
                         "name": "ListLine 6",
                         "source_uuid": "2cd43469-66b5-4ee6-971c-8b4cb3f82274",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -70949,7 +70958,7 @@
                     {
                         "name": "ListLine 5",
                         "source_uuid": "c71a1fd9-62f0-4d59-96d3-39e11271656f",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -71403,7 +71412,7 @@
                     {
                         "name": "ListLine 4",
                         "source_uuid": "905c5e66-2de8-4fe3-88c7-c0c4152a53b4",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -71857,7 +71866,7 @@
                     {
                         "name": "ListLine 3",
                         "source_uuid": "e6a81ce7-4413-4edd-9468-38349a72af2a",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -74624,7 +74633,7 @@
                     {
                         "name": "StartListLine 7",
                         "source_uuid": "d5d39dac-dc41-4aaf-bec7-dde1ff493e7c",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -74913,7 +74922,7 @@
                     {
                         "name": "StartListLine 6",
                         "source_uuid": "e35201af-6325-4850-b8fb-6c562fefc7cd",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -75202,7 +75211,7 @@
                     {
                         "name": "StartListLine 5",
                         "source_uuid": "f0f381c4-3f1a-4b16-9a48-373c5ff29829",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -75491,7 +75500,7 @@
                     {
                         "name": "StartListLine 4",
                         "source_uuid": "3e0c75cd-9509-4dda-930d-4f0f0e8f9ec7",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -75780,7 +75789,7 @@
                     {
                         "name": "StartListLine 3",
                         "source_uuid": "6d491201-68fc-4282-b2c6-fb9b94b61964",
-                        "visible": true,
+                        "visible": false,
                         "locked": true,
                         "rot": 0.0,
                         "scale_ref": {
@@ -76570,10 +76579,10 @@
                 "input": "GetLatestRecordingName",
                 "playlist": [
                     {
-                        "value": "ForReplay.mp4"
+                        "value": "C:\\_Personal\\OBSStudioData\\Replay\\FakeForReplay (15).mkv"
                     }
                 ],
-                "local_file": "ForReplay.mp4",
+                "local_file": "U:\\_Personal\\OBS\\Packages\\DivingOverlays\\Replay/ForReplay.mp4",
                 "is_local_file": true,
                 "looping": false,
                 "clear_on_media_end": false,
@@ -76653,7 +76662,7 @@
             "settings": {
                 "extents": true,
                 "undo_uuid": "cdca90ea-3ce2-42ea-8afc-9ede8c3cf97e",
-                "text": "30.00",
+                "text": "21.60",
                 "font": {
                     "face": "DejaVu Sans Condensed",
                     "style": "Book",
@@ -76941,7 +76950,7 @@
                     {
                         "name": "BoardTraining",
                         "source_uuid": "959e7375-a05a-49e2-9ec4-18f7439a61b7",
-                        "visible": true,
+                        "visible": false,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -77051,7 +77060,7 @@
                     {
                         "name": "Diving Art for projector",
                         "source_uuid": "9638658d-8253-4738-8a05-ba3b95dfcb4d",
-                        "visible": false,
+                        "visible": true,
                         "locked": false,
                         "rot": 0.0,
                         "scale_ref": {
@@ -77059,7 +77068,7 @@
                             "y": 1080.0
                         },
                         "align": 5,
-                        "bounds_type": 0,
+                        "bounds_type": 2,
                         "bounds_align": 0,
                         "bounds_crop": false,
                         "crop_left": 0,
@@ -77085,12 +77094,12 @@
                             "y": 1.0
                         },
                         "bounds": {
-                            "x": 0.0,
-                            "y": 0.0
+                            "x": 1920.0,
+                            "y": 1080.0
                         },
                         "bounds_rel": {
-                            "x": 0.0,
-                            "y": 0.0
+                            "x": 3.555555582046509,
+                            "y": 2.0
                         },
                         "scale_filter": "disable",
                         "blend_method": "default",
@@ -83871,11 +83880,11 @@
                         "id": 136,
                         "group_item_backup": true,
                         "pos": {
-                            "x": 1583.0,
+                            "x": 1582.999755859375,
                             "y": 160.0
                         },
                         "pos_rel": {
-                            "x": 1.1537036895751953,
+                            "x": 1.153703212738037,
                             "y": -0.7037037014961243
                         },
                         "scale": {
@@ -87663,31 +87672,27 @@
                     "id": "osi_branch_output",
                     "versioned_id": "osi_branch_output",
                     "settings": {
-                        "Save Path": "C:\\_Personal\\OBSStudioData\\Packages\\New Diving Overlays\\Replay",
+                        "Save Path": "Replay",
+                        "hotkey_bindings": {},
+                        "multipass": "disabled",
+                        "preview_crop_rect_abs": false,
+                        "preview_crop_rect_rel": false,
+                        "replay_buffer_estimate": false,
                         "resolution": "custom",
                         "service_count": 1,
-                        "hotkey_bindings": {},
-                        "preview_crop_rect_rel": false,
-                        "preview_crop_rect_abs": false,
-                        "replay_buffer_estimate": false,
-                        "bitrate": 15000,
-                        "keyint_sec": 1,
-                        "rate_control": "CBR",
-                        "preset": "p4",
-                        "multipass": "disabled",
                         "audio_encoder": "ffmpeg_aac",
-                        "video_encoder": "obs_nvenc_h264_tex",
+                        "video_encoder": "obs_qsv11_v2",
                         "audio_bitrate": 64,
                         "streaming_enabled": false,
                         "stream_recording": false,
                         "use_profile_recording_path": false,
                         "custom_width": 1920,
                         "custom_height": 1080,
-                        "path": "U:\\_Personal\\OBS\\Packages\\DivingOverlays\\Replay",
+                        "path": "Replay",
                         "filename_formatting": "ForReplay",
                         "replay_buffer": true,
                         "replay_buffer_duration": 6,
-                        "replay_buffer_path": "U:/_Personal/OBS/Packages/DivingOverlays/Replay",
+                        "replay_buffer_path": "Replay",
                         "replay_buffer_filename_formatting": "Replay %YY-%MM-%DD %hh-%mm-%ss",
                         "replay_buffer_format": "mkv",
                         "streaming_output_enabled_0": true,
@@ -87699,7 +87704,12 @@
                         "streaming_output_enabled_6": true,
                         "streaming_output_enabled_7": true,
                         "recording_output_enabled": true,
-                        "replay_buffer_output_enabled": true
+                        "replay_buffer_output_enabled": true,
+                        "bitrate": 15000,
+                        "keyint_sec": 1,
+                        "rate_control": "CBR",
+                        "preset": 8,
+                        "replay_buffer_use_profile_path": true
                     },
                     "mixers": 0,
                     "sync": 0,

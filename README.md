@@ -14,6 +14,7 @@ Supported diving software: [DiveRecorder 7.0.7.6](https://diverecorder.co.uk) an
 - Option to map DiveCalc "Request Awards" message to replay trigger
 - Added VisualPresets utility to provide easy way to switch between visual presets and to help with upgrading with retaining at least some customizations
 - Added Competition Pacing utility for DiveCalc (not really related to Overlays)
+- "Validate" button in script settings to validate setup and customizations
 
 
 ## OBS version
@@ -205,6 +206,15 @@ It's OK to remove/add/change camera sources to these scenes, but I suggest you k
 
 ### Instant replay setup
 
+#### Things to do after install
+
+- Set recording path in OBS settings to *Replay* subfolder in *DivingOverlays* folder.
+- Set "Use profile's recording path" or set explicitly to *Replay* subfolder in *DivingOverlays* folder in `Replay Buffer` settings of `BO: Replay Video Source` filter of `Video Source for Replay` scene
+
+#### Camera/scene
+
+##### Instant replay source
+
 To use *currently active camera* as a source for Instant Replay:
     - Set `Video Source for Replay/Active Video Source` to visible, and hide `Video Source for Replay/Camera1..3` sources.
 To use *specific camera*:
@@ -214,17 +224,21 @@ This is convenient if you would like to stream dive in real time switching betwe
 
 You can setup multiple Instant Replay transitions in `Replay Scene 1..3` and switch between them by making corresponding subscene visible in `Instant Replay Scene` and hiding the others.
 
-I've included DaVinci Resolve project for creating Stinger transitions video, but I think it stores absolute paths, so you will have to relink media if you want to use it.
+##### Replay buffer encoder settings
 
-**Notes:**
-- Replay clips are placed in Replay folder. This folder is not cleaned-up - take care of it! Next time you start OBS after cleanup, you might get error about missing replay file. Ignore it.
-- Clips are now saved from Branch Output Replay Buffer (on `Video Source For Replays` scene). Recommended settings (default settings produced inconsistent length clips):
-    - Keyframe: 1s
-    - CBR
-    - Bitrate: 15000 Kbps
+Default video encoder settings produced inconsistent length clips due to automatic keyframe and bitrate settings.
+Recommended settings:
+- Choose enconder that best fits your graphics card and can take advantage of hardware encoding. If you don't have dedicated graphics board, use default one (QuickSync H.264).
+- Recommended settings for encoder (subject to availability with chosen encoder)
+    - **Keyframe: 1s**
+    - **CBR**
+    - **Bitrate: 15000 Kbps**
     - Tuning: High quality
     - Multipass Mode: Single pass
-- Replay is played both in LiveStream and on Scoreboard scenes.
+
+##### Replay folder hygene
+
+Replay clips are placed in Replay folder. This folder is not cleaned-up - take care of it! Next time you start OBS after cleanup, you might get error about missing replay file. Ignore it.
 
 ### Overlay Design, Media
 
@@ -239,6 +253,10 @@ It might also help you to transfer at least some of your customizations if the n
 #### Club logo
 
 To add a club/team logo (or country flag) - add your logo PNG file to *Media/Flags* folder with a name [short team name].png. Name has to match your club/team abbreviation in scoring source software.
+
+### Validation
+
+The **Validate on start** option is enabled by default. To change it, go to **Tools > Scripts** and select the Diving Overlays script. After starting the script, open **Script Log** in the same window to see warnings or a confirmation that no issues were found. The check looks for sources and groups the script uses, checks the preset livestream, scoreboard, camera, and replay scenes, and checks whether the required plugins are loaded. It does not change your setup or verify plugin configuration.
 
 ## Operation
 
@@ -283,7 +301,7 @@ Learn how all this works together by using "Window" projector on the `ProjectorS
 
 ## Development
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for how the scripts work and communicate.
+See [DEVELOPMENT.md](DEVELOPMENT.md) for how the scripts work and communicate
 
 ## Screnshots
 
